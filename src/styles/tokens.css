@@ -1,0 +1,52 @@
+/* Paint and text styles from the Figma style guide (hi-fi iteration 3 - renter only). */
+:root {
+  --bg: #faf8f5;
+  --surface: #ffffff;
+  --surface-muted: #f3f0ea;
+  --border: #e6e0d6;
+  --border-strong: #cdc5b8;
+
+  --text-1: #1c2024;
+  --text-2: #545b64;
+  --text-3: #7e848c;
+
+  --teal-700: #0a625c;
+  --teal-600: #0e7c74;
+  --teal-100: #cde8e4;
+  --teal-50: #eaf5f3;
+
+  --sticky: #fff0a6;
+  --sticky-border: #e2c759;
+  --sticky-ink: #5c4b00;
+
+  --amber-50: #fff4d9;
+  --amber-700: #7a5200;
+  --rose-50: #fbede9;
+  --rose-700: #a23e2e;
+  --slate-50: #eef1f5;
+  --slate-700: #445060;
+
+  --map-land: #eef0e9;
+  --map-water: #cfe2e6;
+  --map-park: #dce8d3;
+  --map-road: #ffffff;
+
+  --demo: #1c2024;
+  --radius: 12px;
+  --radius-sm: 8px;
+
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  color-scheme: light;
+}
+
+.t-display { font: 800 34px/42px var(--font-display); letter-spacing: -0.01em; margin: 0; }
+.t-h1 { font: 700 26px/34px var(--font-display); letter-spacing: -0.01em; margin: 0; }
+.t-h2 { font: 700 20px/28px var(--font-display); letter-spacing: -0.01em; margin: 0; }
+.t-h3 { font: 600 16px/24px var(--font-display); letter-spacing: -0.01em; margin: 0; }
+.t-body-l { font: 400 16px/24px var(--font-body); }
+.t-body { font: 400 14px/21px var(--font-body); }
+.t-body-strong { font: 600 14px/21px var(--font-body); }
+.t-label { font: 500 13px/18px var(--font-body); }
+.t-caption { font: 400 12px/16px var(--font-body); }
+.t-caption-strong { font: 600 12px/16px var(--font-body); }
