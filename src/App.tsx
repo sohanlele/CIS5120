@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { StoreProvider } from './state/store';
 import { useStore } from './state/useStore';
 import { currentTourFor, tourPath } from './state/selectors';
@@ -35,10 +35,14 @@ function ScrollToTop() {
   return null;
 }
 
+// Static hosts without URL rewrites (e.g. a single-file preview) build with VITE_ROUTER=hash.
+const useHashRouter = import.meta.env.VITE_ROUTER === 'hash';
+
 export default function App() {
+  const Router = useHashRouter ? HashRouter : BrowserRouter;
   return (
     <StoreProvider>
-      <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <Router basename={useHashRouter ? undefined : import.meta.env.BASE_URL}>
         <ScrollToTop />
         <Routes>
           <Route path="/" element={<ApartmentPage />} />
@@ -58,7 +62,7 @@ export default function App() {
           <Route path="/hello-styles" element={<HelloStyles />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
-      </BrowserRouter>
+      </Router>
     </StoreProvider>
   );
 }
