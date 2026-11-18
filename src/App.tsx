@@ -1,0 +1,64 @@
+import { useEffect } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { StoreProvider } from './state/store';
+import { useStore } from './state/useStore';
+import { currentTourFor, tourPath } from './state/selectors';
+import { Redirect } from './components/Redirect';
+import { ApartmentPage } from './pages/apartment/ApartmentPage';
+import { PlanPage } from './pages/plan/PlanPage';
+import { RequestedPage } from './pages/RequestedPage';
+import { ChatPage } from './pages/ChatPage';
+import { LivePage } from './pages/live/LivePage';
+import { EndedPage } from './pages/EndedPage';
+import { ReviewOverview } from './pages/review/ReviewOverview';
+import { RoomPage } from './pages/review/RoomPage';
+import { MomentPage } from './pages/review/MomentPage';
+import { ComparePicker } from './pages/compare/ComparePicker';
+import { CompareTable } from './pages/compare/CompareTable';
+import { EvidencePage } from './pages/compare/EvidencePage';
+import { HelloWorld } from './pages/HelloWorld';
+import { HelloStyles } from './pages/HelloStyles';
+import { NotFound } from './pages/NotFound';
+
+/** "My tours" goes wherever the Baltimore Ave tour currently is. */
+function CurrentTour() {
+  const { state } = useStore();
+  const tour = currentTourFor(state, 'baltimore');
+  return <Redirect to={tour ? tourPath(tour) : '/'} />;
+}
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
+export default function App() {
+  return (
+    <StoreProvider>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
+        <ScrollToTop />
+        <Routes>
+          <Route path="/" element={<ApartmentPage />} />
+          <Route path="/my-tour" element={<CurrentTour />} />
+          <Route path="/messages" element={<ChatPage />} />
+          <Route path="/tours/:tourId/plan" element={<PlanPage />} />
+          <Route path="/tours/:tourId/requested" element={<RequestedPage />} />
+          <Route path="/tours/:tourId/live" element={<LivePage />} />
+          <Route path="/tours/:tourId/ended" element={<EndedPage />} />
+          <Route path="/tours/:tourId/review" element={<ReviewOverview />} />
+          <Route path="/tours/:tourId/room/:roomId" element={<RoomPage />} />
+          <Route path="/tours/:tourId/moment/:kind/:itemId" element={<MomentPage />} />
+          <Route path="/compare" element={<ComparePicker />} />
+          <Route path="/compare/view" element={<CompareTable />} />
+          <Route path="/evidence/:evidenceId" element={<EvidencePage />} />
+          <Route path="/hello-world" element={<HelloWorld />} />
+          <Route path="/hello-styles" element={<HelloStyles />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+    </StoreProvider>
+  );
+}

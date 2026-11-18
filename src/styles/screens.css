@@ -1,0 +1,100 @@
+/* Apartment */
+.listing-layout { grid-template-columns: minmax(0, 1.72fr) minmax(340px, 1fr); }
+.gallery { display: grid; grid-template-columns: 1.9fr 1fr; gap: 8px; height: clamp(220px, 21vw, 300px); }
+.gallery img { width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 12px; display: block; }
+.gallery-side { display: grid; grid-template-rows: 1fr 1fr; gap: 8px; min-height: 0; }
+.gallery-more { position: relative; min-height: 0; }
+.gallery-more .chip { position: absolute; right: 8px; bottom: 8px; }
+.listing-rent { color: var(--text-1); }
+.listing-section { padding: 20px 20px 8px; }
+.listing-section h2 { margin-bottom: 8px; }
+.listing-row { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid var(--border); }
+.listing-row > .t-body-strong { width: 27%; min-width: 120px; }
+.listing-disclaimer { margin: 4px 0 12px; }
+.sticky-aside { position: sticky; top: 88px; }
+.plan-cta { padding: 12px; border-radius: 10px; background: var(--teal-50); border: 1px solid var(--teal-600); }
+.slot.secondary { font-weight: 500; }
+
+/* Plan editor */
+.plan-toolbar { min-height: 28px; margin-bottom: 12px; }
+.plan-panel { min-height: 560px; }
+.sticky-ink { color: var(--sticky-ink); }
+
+/* Confirmation, not found */
+.narrow-card { max-width: 560px; }
+.confirmation { max-width: 720px; margin: 0 auto; }
+.confirmation-head { align-items: center; }
+.confirmation-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--teal-50); color: var(--teal-700); }
+.confirmation-photo { width: 72px; height: 54px; object-fit: cover; border-radius: 6px; }
+.details { margin: 0; }
+.details > div { padding: 10px 0; border-top: 1px solid var(--border); }
+.details dt { width: 160px; }
+.details dd { margin: 0; }
+
+/* Chat */
+.chat-layout { display: grid; grid-template-columns: minmax(200px, 250px) minmax(0, 1fr) minmax(240px, 266px); gap: 20px; align-items: start; }
+.conversations { padding: 12px; }
+.conversations > .t-caption-strong { padding-bottom: 8px; }
+.chat { display: flex; flex-direction: column; min-height: 640px; }
+.chat-header { padding: 16px; border-bottom: 1px solid var(--border); }
+.chat-about { padding: 10px 16px; background: var(--surface-muted); }
+.chat-about img { width: 46px; height: 34px; object-fit: cover; border-radius: 4px; }
+.chat-log { flex: 1; max-height: 560px; padding: 16px; overflow-y: auto; }
+.chat-composer { padding: 16px; border-top: 1px solid var(--border); }
+.chat-tip { margin-top: 8px; }
+.message { max-width: 70%; }
+.message.mine { align-self: flex-end; align-items: flex-end; }
+
+/* Tour ended early */
+.ended-layout { grid-template-columns: minmax(0, 1.3fr) minmax(340px, 1fr); }
+.section-title { margin-bottom: 12px; }
+
+/* Live tour */
+.live-grid {
+  display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(360px, 1fr); gap: 16px; align-items: start;
+  padding: 16px clamp(12px, 1.4vw, 24px) 96px;
+}
+.notice { padding: 12px; border-color: var(--teal-600); }
+.notice.rose { border-color: var(--rose-700); }
+.evidence-column { width: min(240px, 40%); }
+@media (max-width: 1100px) {
+  .live-grid { grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); }
+}
+
+/* Recorded review */
+.stat-tiles { display: grid; gap: 8px; }
+.stat-tile { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 10px; }
+.stat-tile.answered { background: var(--teal-50); color: var(--teal-700); }
+.stat-tile.couldnt_verify { background: var(--rose-50); color: var(--rose-700); }
+.stat-tile.not_answered { background: var(--slate-50); color: var(--slate-700); }
+.attention { padding: 12px; border-radius: 10px; background: var(--surface-muted); border: 1px solid var(--border); }
+.attention.has-items { background: var(--rose-50); border-color: var(--rose-700); }
+.attention.has-items > .t-h3 { color: var(--rose-700); }
+.attention-item { padding: 10px; border-radius: 8px; background: #fff; }
+.attention-detail { padding-left: 36px; }
+.review-item { padding-top: 12px; border-top: 1px solid var(--border); }
+
+/* Compare */
+.pick { padding: 12px; cursor: pointer; }
+.pick.checked { background: var(--teal-50); border-color: var(--teal-600); }
+.pick.unavailable { opacity: 0.7; cursor: not-allowed; }
+.pick.unavailable .t-h3 { color: var(--text-3); }
+.pick input { width: 20px; height: 20px; accent-color: var(--teal-600); }
+.pick img { width: 96px; height: 64px; object-fit: cover; border-radius: 6px; }
+.compare { overflow: hidden; }
+.compare table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.compare .label-col { width: 16%; }
+.compare thead tr { background: var(--surface-muted); }
+.compare th, .compare td { padding: 14px; text-align: left; vertical-align: top; }
+.compare th + th, .compare td { border-left: 1px solid var(--border); }
+.compare thead .t-caption.muted { font-weight: 400; }
+.compare tbody tr { border-top: 1px solid var(--border); }
+.evidence-image { width: 100%; display: block; border-radius: 12px; background: var(--surface-muted); }
+
+/* Hello-styles */
+.type-sample { align-items: baseline; }
+.type-sample > .t-caption { width: 200px; flex: none; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.swatch { height: 56px; border-radius: 8px; border: 1px solid var(--border); }
+.icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
+.icon-grid > div { align-items: center; }
