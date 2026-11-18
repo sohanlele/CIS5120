@@ -1,0 +1,222 @@
+import { useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { GUIDE } from '../../data/sampleData';
+import { locateOnPlan } from '../../data/floorPlan';
+import { VIDEOS, shotAt } from '../../data/media';
+import { clickToVideoPoint, useMediaState } from '../../hooks/useVideo';
+import { useStore } from '../../state/useStore';
+import { observationsForTour, questionsForTour } from '../../state/selectors';
+import type { Evidence, Observation, Point, Question } from '../../state/types';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Icon } from '../../components/Icon';
+import { Lightbox } from '../../components/Lightbox';
+import { Redirect } from '../../components/Redirect';
+import { NotFound } from '../NotFound';
+import { GuideSimulation } from './GuideSimulation';
+import { LiveHeader } from './LiveHeader';
+import { LivePanel, type Panel } from './LivePanel';
+import { LiveSidebar } from './LiveSidebar';
+import { LiveStage, type Pointer } from './LiveStage';
+import { useAnswerNotice, useLiveFeed } from './useLiveFeed';
+
+export function LivePage() {
+  const { tourId = '' } = useParams();
+  const { state, dispatch } = useStore();
+  const navigate = useNavigate();
+  const tour = state.tours[tourId];
+  const media = tour?.mediaId ? VIDEOS[tour.mediaId] : undefined;
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const { time, error, ended, paused } = useMediaState(videoRef);
+  const { autoplayBlocked, join, seekForward } = useLiveFeed(videoRef, tour, time, dispatch);
+  const questions = tour ? questionsForTour(state, tour.id) : [];
+  const { noticeId, clearNotice } = useAnswerNotice(questions);
+
+  const [panel, setPanel] = useState<Panel>({ kind: 'direct' });
+  const [pointer, setPointer] = useState<Pointer | null>(null);
+  const [spot, setSpot] = useState<Point | null>(null);
+  const [planHint, setPlanHint] = useState<string | null>(null);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const [openEvidence, setOpenEvidence] = useState<Evidence | null>(null);
+
+  if (!tour || !media) return <NotFound />;
+  if (tour.stage === 'planning') return <Redirect to={`/tours/${tour.id}/plan`} />;
+  if (tour.stage === 'requested') return <Redirect to={`/tours/${tour.id}/requested`} />;
+  if (tour.stage === 'completed') return <Redirect to={`/tours/${tour.id}/review`} />;
+  if (tour.stage === 'ended_early') return <Redirect to={`/tours/${tour.id}/ended`} />;
+
+  const observations = observationsForTour(state, tour.id);
+  const currentRoom = shotAt(media, time).roomId;
+  const focus = tour.focusQuestionId ? state.questions[tour.focusQuestionId] : undefined;
+  const composing = panel.kind === 'compose';
+  const spotLocation = spot ? locateOnPlan(spot) : null;
+
+  const pointAt = (e: React.MouseEvent) => {
+    const v = videoRef.current;
+    if (!v || composing) return; // keep the composer where it is while typing
+    const point = clickToVideoPoint(v, e.clientX, e.clientY);
+    if (!point) return; // clicked the letterbox
+    setPointer({ point, time: v.currentTime });
+    setSpot(null);
+    setPanel({ kind: 'pointer', roomId: currentRoom });
+  };
+
+  const dismissPointer = () => {
+    setPointer(null);
+    setSpot(null);
+    setPanel({ kind: 'direct' });
+  };
+
+  const pickSpot = (p: Point) => {
+    if (!composing) {
+      setPlanHint(`Select a numbered pin to ask ${GUIDE.firstName} to focus there.`);
+      return;
+    }
+    if (!locateOnPlan(p)) {
+      setPlanHint('That spot is outside the apartment — click inside a room.');
+      return;
+    }
+    setPlanHint(null);
+    setSpot(p);
+  };
+
+  const focusOn = (q: Question) => dispatch({ type: 'FOCUS_QUESTION', id: q.id, tourTime: time });
+
+  // Selecting an open request asks Aisha to focus on it; it doesn't mark it checked.
+  const openQuestion = (q: Question) => {
+    setPointer(null);
+    setSpot(null);
+    if ((q.status === 'to_check' || q.status === 'checking') && tour.focusQuestionId !== q.id) focusOn(q);
+    setPanel({ kind: 'question', questionId: q.id });
+  };
+
+  const openObservation = (o: Observation) => setPanel({ kind: 'observation', observationId: o.id });
+
+  const saveQuestion = (text: string) => {
+    if (!pointer || !spot) return;
+    dispatch({ type: 'ADD_QUESTION', tourId: tour.id, text, plan: spot, source: 'live', video: pointer });
+    setPanel({ kind: 'saved', pinNumber: tour.nextPinNumber });
+    setPointer(null);
+    setSpot(null);
+  };
+
+  const finishTour = () => {
+    dispatch({ type: 'FINISH_TOUR', tourId: tour.id, duration: media.duration });
+    navigate(`/tours/${tour.id}/review`);
+  };
+
+  const endEarly = () => {
+    dispatch({ type: 'END_TOUR_EARLY', tourId: tour.id, tourTime: Math.floor(videoRef.current?.currentTime ?? time) });
+    navigate(`/tours/${tour.id}/ended`);
+  };
+
+  return (
+    <>
+      <LiveHeader tour={tour} media={media} time={time} onLeave={() => setConfirmLeave(true)} />
+
+      <main className="live-grid">
+        <div className="col gap12 min0">
+          <LiveStage
+            videoRef={videoRef}
+            media={media}
+            time={time}
+            playback={{ error, ended, showJoin: autoplayBlocked || (paused && !ended && !error && time === 0), onJoin: join }}
+            currentRoom={currentRoom}
+            questions={questions}
+            observations={observations}
+            focus={focus}
+            pointer={pointer}
+            composer={{ open: composing, location: spotLocation, nextPin: tour.nextPinNumber }}
+            onVideoClick={pointAt}
+            onDismissPointer={dismissPointer}
+            onStartCompose={() => setPanel({ kind: 'compose' })}
+            onSaveQuestion={saveQuestion}
+            onCancelCompose={() => {
+              setSpot(null);
+              setPanel({ kind: 'pointer', roomId: currentRoom });
+            }}
+            onOpenQuestion={openQuestion}
+            onOpenObservation={openObservation}
+          />
+
+          <div className="card tight row gap12">
+            <MicAndAudio />
+            <span className="t-caption muted grow center">Click the video to point · select a pin to ask {GUIDE.firstName} to focus there</span>
+            <button type="button" className="btn secondary sm pill" onClick={() => navigate('/messages')}>
+              <Icon name="message" size={14} /> Chat
+            </button>
+          </div>
+
+          <LivePanel
+            panel={panel}
+            questions={questions}
+            time={time}
+            noticeId={noticeId}
+            onOpenNotice={() => {
+              if (noticeId) setPanel({ kind: 'question', questionId: noticeId });
+              clearNotice();
+            }}
+            onDismissNotice={clearNotice}
+            onClose={() => setPanel({ kind: 'direct' })}
+            onFocus={focusOn}
+            onCancelFocus={() => dispatch({ type: 'CANCEL_FOCUS', tourId: tour.id })}
+            onOpenEvidence={setOpenEvidence}
+          />
+        </div>
+
+        <LiveSidebar
+          tour={tour}
+          questions={questions}
+          observations={observations}
+          currentRoom={currentRoom}
+          activeQuestionId={panel.kind === 'question' ? panel.questionId : null}
+          picking={{ active: composing, spot }}
+          hint={planHint}
+          onPlanClick={pickSpot}
+          onSelect={openQuestion}
+          onOpenObservation={openObservation}
+        />
+      </main>
+
+      <GuideSimulation
+        tour={tour}
+        media={media}
+        focus={focus}
+        hasObservation={observations.length > 0}
+        currentRoom={currentRoom}
+        time={time}
+        seekForward={seekForward}
+        dispatch={dispatch}
+        onFinish={finishTour}
+      />
+
+      {confirmLeave && (
+        <ConfirmDialog
+          title="End the live tour?"
+          body={`${GUIDE.firstName} will stop the call and recording. Requests she hasn’t checked stay on your plan as “Not answered” — nothing is marked complete.`}
+          cancelLabel="Keep touring"
+          confirmLabel="End tour"
+          onCancel={() => setConfirmLeave(false)}
+          onConfirm={endEarly}
+        />
+      )}
+      {openEvidence && <Lightbox evidence={openEvidence} onClose={() => setOpenEvidence(null)} />}
+    </>
+  );
+}
+
+/** Call controls from the Figma frame. There's no real call, so they only toggle their label. */
+function MicAndAudio() {
+  const [mic, setMic] = useState(true);
+  const [audio, setAudio] = useState(true);
+  return (
+    <>
+      <button type="button" className="btn soft sm pill" aria-pressed={mic} onClick={() => setMic(!mic)}>
+        <Icon name="volume" size={14} /> {mic ? 'Mic on' : 'Mic off'}
+      </button>
+      <button type="button" className="btn soft sm pill" aria-pressed={audio} onClick={() => setAudio(!audio)}>
+        <Icon name="volume" size={14} /> {audio ? 'Audio' : 'Audio off'}
+      </button>
+    </>
+  );
+}
