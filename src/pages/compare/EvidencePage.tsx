@@ -38,7 +38,7 @@ export function EvidencePage() {
             <img className="evidence-image" src={evidence.image} alt={title} data-testid="evidence-image" />
             {evidence.kind === 'moment' && !tour?.mediaId && (
               <p className="t-caption muted row gap4">
-                <Icon name="info" size={13} /> Still from the recorded moment — this sample tour has no video file in the prototype.
+                <Icon name="info" size={13} /> Still photo from a sample tour — there is no video for this tour.
               </p>
             )}
           </div>

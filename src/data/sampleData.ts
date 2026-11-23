@@ -311,8 +311,8 @@ export function buildSampleTourB(now: string) {
     isSample: true,
   };
   const evidence: Evidence[] = [
-    { id: 'ev-b-light', kind: 'photo', image: PHOTOS.bChestnut, caption: 'Natural light · main room', time: null, timeLabel: 'Thu, Nov 12 · 14:20' },
-    { id: 'ev-b-water', kind: 'moment', image: PHOTOS.evFaucet, caption: 'Water pressure · kitchen sink', time: null, timeLabel: 'recorded moment 21:30 of 28:10' },
+    { id: 'ev-b-light', kind: 'photo', image: PHOTOS.bChestnut, caption: 'Natural light · main room', time: null, timeLabel: 'sample tour photo · Thu, Nov 12' },
+    { id: 'ev-b-water', kind: 'moment', image: PHOTOS.evFaucet, caption: 'Water pressure · kitchen sink', time: null, timeLabel: 'sample tour still · no video for this tour' },
   ];
   const q = (id: string, pin: number, text: string, roomId: string, topic: Question['topic']): Question => ({
     id, tourId: TOUR_B_ID, apartmentId: 'chestnut', pinNumber: pin, text, roomId, spotLabel: null,

@@ -207,7 +207,7 @@ Everything time-based is in `src/data/media.ts`:
 **Not in the footage** (so the app doesn't claim it): the bathroom (only glimpsed through a doorway), the
 building exterior, any measurement, which way the windows face, and running water. The Chestnut St and
 Pine St photos are still the generated Figma sample images; Chestnut has no video, so its evidence opens
-stills labelled “View photo” / “View still”.
+stills labelled “View photo” / “View still” and says there is no video for that tour.
 
 ## Decisions / conflicts to confirm (flagged, not silently changed)
 
@@ -282,13 +282,14 @@ so `npm run browsers:install` had nothing to download.)
   warnings; every control reachable above the demo strip at 1280×800 and 1440×900.
 - `npm run test:navigation` → 41/41 (`e2e/navigation-checks.cjs`): every schedule through the whole flow,
   two tours kept apart through refresh, Shortlist, comparison selection, layouts at 1280 and 1440.
-- `npm run test:walkthrough` → 42/42 (`e2e/walkthrough-checks.cjs`): listing frames and fictional-info label,
+- `npm run test:walkthrough` → 43/43 (`e2e/walkthrough-checks.cjs`): listing frames and fictional-info label,
   removed dead links, approximate-layout labels with no measurements/compass/bathroom, the cropped 608×720
   file at 34.52 s with `object-fit: contain`, no stand-in wording, Audio's “no audio track” description, the
   pointer staying on the same picture spot across resizes, each seeded answer with its frame and timestamp,
   water pressure “couldn't verify” with the exact reason, no answer for similar wording, the washer/dryer
   observation, sticky notes after the feed ends, the recorded timeline and answer note position, picture
-  proportions and no overflow at 1280×800 and 1440×900, sample-tour labels, and a version-1 save in the
+  proportions and no overflow at 1280×800 and 1440×900, sample-tour labels, Chestnut stills not claiming a
+  recorded moment, and a version-1 save in the
   browser still playing the stand-in clip at 1:05 with its old plan while new tours use the walkthrough.
 
 ## AI code attribution

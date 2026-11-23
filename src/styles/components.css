@@ -220,6 +220,8 @@ button.req:hover { border-color: var(--border-strong); }
 .stage-overlay { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, 0.35); color: #fff; text-align: center; }
 .stage-overlay.error { background: var(--text-1); }
 .focus-callout { left: 50%; top: 54px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+/* the focus callout and its "not in view yet" note stay readable above any sticky note (clicks pass through) */
+.stage .layer.focus-callout { z-index: 5; }
 .stage-banner { position: absolute; left: 50%; bottom: 16px; z-index: 4; transform: translateX(-50%); height: auto; padding: 6px 12px; }
 
 .video-note {

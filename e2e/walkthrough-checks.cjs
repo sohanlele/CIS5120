@@ -199,6 +199,12 @@ async function noOverflow(page) {
   check('Pine sample tour explains there is no listing, recording or booking', /no listing page, floor plan, recording or booking/.test(await text(page.getByTestId('sample-request'))) && (await page.getByRole('button', { name: /live tour starts/ }).count()) === 0);
   await page.goto(BASE + '/tours/tour-chestnut/review');
   await page.getByTestId('no-recording').waitFor();
+  await page.goto(BASE + '/evidence/ev-b-water');
+  await page.getByTestId('evidence-image').waitFor();
+  const still = await text(page.locator('main'));
+  check('Chestnut still does not claim a recorded moment', /no video for this tour/.test(still) && !/recorded moment/.test(still));
+  await page.goto(BASE + '/tours/tour-chestnut/review');
+  await page.getByTestId('no-recording').waitFor();
   check('Chestnut review is labelled sample and has no recording or Save to shortlist', (await page.getByTestId('sample-tour-chip').count()) === 1 && (await page.getByTestId('shortlist').count()) === 0);
 
   // ── a tour saved before the walkthrough keeps its own recording ─────────

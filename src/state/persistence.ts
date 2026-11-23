@@ -1,4 +1,4 @@
-import { CHAT_SEED, TOUR_B_ID } from '../data/sampleData';
+import { CHAT_SEED, TOUR_B_ID, buildSampleTourB } from '../data/sampleData';
 import { createInitialState, STATE_VERSION } from './reducer';
 import type { DemoState } from './types';
 
@@ -47,7 +47,10 @@ function migrate(state: DemoState): DemoState {
     const seed = m.id.startsWith('chat-seed-') ? CHAT_SEED[Number(m.id.slice(10))] : undefined;
     return seed ? { ...m, text: seed.text } : m;
   });
-  return { ...state, version: STATE_VERSION, questions, tours, chat };
+  // the Chestnut sample stills used to be labelled as "recorded moments" of a video that doesn't exist
+  const evidence = { ...state.evidence };
+  for (const e of buildSampleTourB('').evidence) if (evidence[e.id]) evidence[e.id] = { ...evidence[e.id], timeLabel: e.timeLabel };
+  return { ...state, version: STATE_VERSION, questions, tours, chat, evidence };
 }
 
 export function saveState(state: DemoState, storage: Writer | null = browserStorage()) {
