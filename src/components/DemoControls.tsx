@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../state/useStore';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -8,8 +8,26 @@ import { Icon } from './Icon';
 // Kept in their own strip so they never read as part of the renter's interface.
 
 export function DemoBar({ children }: { children?: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  // The strip is fixed to the bottom and can wrap onto two lines, so publish its real height:
+  // pages pad their bottom by it, and nothing in the product ends up underneath.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const update = () => root.style.setProperty('--demo-bar-h', `${el.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--demo-bar-h');
+    };
+  }, []);
+
   return (
-    <div className="demo-bar" role="region" aria-label="Demo controls (not part of the product)">
+    <div ref={ref} className="demo-bar" role="region" aria-label="Demo controls (not part of the product)" data-testid="demo-bar">
       {children}
       <ResetDemoButton />
     </div>

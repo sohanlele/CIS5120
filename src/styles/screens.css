@@ -52,7 +52,7 @@
 /* Live tour */
 .live-grid {
   display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(360px, 1fr); gap: 16px; align-items: start;
-  padding: 16px clamp(12px, 1.4vw, 24px) 96px;
+  padding: 16px clamp(12px, 1.4vw, 24px) calc(var(--demo-bar-h, 72px) + 32px);
 }
 .notice { padding: 12px; border-color: var(--teal-600); }
 .notice.rose { border-color: var(--rose-700); }

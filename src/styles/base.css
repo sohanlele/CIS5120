@@ -49,7 +49,9 @@ ul { list-style: none; margin: 0; padding: 0; }
 }
 
 /* page frame */
-.page { max-width: 1440px; margin: 0 auto; padding: 24px clamp(16px, 5.5vw, 80px) 96px; }
+.page { max-width: 1440px; margin: 0 auto; padding: 24px clamp(16px, 5.5vw, 80px) calc(var(--demo-bar-h, 72px) + 32px); }
+/* keep keyboard-focused controls clear of the fixed demo strip */
+html { scroll-padding-bottom: calc(var(--demo-bar-h, 72px) + 16px); }
 .page-head { display: flex; align-items: flex-start; gap: 24px; margin: 8px 0 20px; }
 .two-col { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); gap: 20px; align-items: start; }
 .two-col.plan-wide { grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr); }
