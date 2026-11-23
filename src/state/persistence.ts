@@ -1,3 +1,4 @@
+import { CHAT_SEED, TOUR_B_ID } from '../data/sampleData';
 import { createInitialState, STATE_VERSION } from './reducer';
 import type { DemoState } from './types';
 
@@ -33,7 +34,20 @@ function migrate(state: DemoState): DemoState {
   const questions = Object.fromEntries(
     Object.entries(state.questions).map(([id, q]) => [id, { ...q, guideMoment: q.guideMoment ?? null, followUps: q.followUps ?? [] }]),
   );
-  return { ...state, questions };
+  const tours = Object.fromEntries(
+    Object.entries(state.tours).map(([id, t]) => {
+      let slotId = t.slotId;
+      if (t.stage === 'planning') slotId = state.selectedSlotId ?? slotId; // drafts used to read the shared picker
+      if (id === TOUR_B_ID && slotId === 'thu12') slotId = 'chestnut-thu12';
+      return [id, { ...t, slotId }];
+    }),
+  );
+  // seeded chat history used to promise Saturday; keep it neutral so it never contradicts the chosen time
+  const chat = state.chat.map((m) => {
+    const seed = m.id.startsWith('chat-seed-') ? CHAT_SEED[Number(m.id.slice(10))] : undefined;
+    return seed ? { ...m, text: seed.text } : m;
+  });
+  return { ...state, questions, tours, chat };
 }
 
 export function saveState(state: DemoState, storage: Writer | null = browserStorage()) {

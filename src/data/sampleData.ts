@@ -26,6 +26,7 @@ export type ListingRow = { label: string; value: string | null; source: 'listing
 export const APARTMENTS = {
   baltimore: {
     id: 'baltimore',
+    hasListing: true,
     title: '1BR · Baltimore Ave & 42nd St, Apt 3R',
     shortTitle: '1BR Baltimore Ave & 42nd St',
     compareTitle: '1BR · Baltimore Ave & 42nd St, Apt 3R',
@@ -72,6 +73,7 @@ export const APARTMENTS = {
   },
   chestnut: {
     id: 'chestnut',
+    hasListing: false,
     title: '1BR · 4205 Chestnut St, Apt 2',
     shortTitle: '1BR 4205 Chestnut St',
     compareTitle: '1BR · 4205 Chestnut St, Apt 2',
@@ -88,6 +90,7 @@ export const APARTMENTS = {
   },
   pine: {
     id: 'pine',
+    hasListing: false,
     title: 'Studio · 3900 Pine St',
     shortTitle: 'Studio 3900 Pine St',
     compareTitle: 'Studio · 3900 Pine St',
@@ -105,16 +108,29 @@ export const APARTMENTS = {
 } as const;
 export type ApartmentId = keyof typeof APARTMENTS;
 
-export const SLOTS = [
-  { id: 'thu12', label: 'Thu 12 · 4 PM', long: 'Thu, Nov 12 · 4:00 PM', planLabel: 'Thu, Nov 12, 4:00 PM' },
-  { id: 'sat14', label: 'Sat 14 · 10 AM', long: 'Sat, Nov 14 · 10:00 AM', planLabel: 'Sat, Nov 14, 10:00 AM' },
-  { id: 'sun15', label: 'Sun 15 · 1 PM', long: 'Sun, Nov 15 · 1:00 PM', planLabel: 'Sun, Nov 15, 1:00 PM' },
-];
-export const slotById = (id: string) => SLOTS.find((s) => s.id === id) ?? SLOTS[1];
-export const TOUR_PRICE = '$30';
+/**
+ * Tour schedules. Each tour stores its own slotId; every date and clock time shown for a tour
+ * (plan, confirmation, chat, live tour, answers, review, My tours) is derived from its slot.
+ * `startMinutes` is minutes after midnight; clock times during the tour are start + elapsed video time.
+ */
+export type Slot = { id: string; label: string; date: string; time: string; long: string; planLabel: string; startMinutes: number; bookable: boolean };
 
-/** The live tour starts at this wall-clock time; clock = start + video time. */
-export const LIVE_START_MINUTES = 10 * 60 + 5; // 10:05 AM
+const slot = (id: string, label: string, date: string, time: string, startMinutes: number, bookable = true): Slot => ({
+  id, label, date, time, long: `${date} · ${time}`, planLabel: `${date}, ${time}`, startMinutes, bookable,
+});
+
+export const ALL_SLOTS: Slot[] = [
+  slot('thu12', 'Thu 12 · 4 PM', 'Thu, Nov 12', '4:00 PM', 16 * 60),
+  slot('sat14', 'Sat 14 · 10 AM', 'Sat, Nov 14', '10:00 AM', 10 * 60),
+  slot('sun15', 'Sun 15 · 1 PM', 'Sun, Nov 15', '1:00 PM', 13 * 60),
+  // when the finished sample tour of 4205 Chestnut St took place (not bookable)
+  slot('chestnut-thu12', 'Thu 12 · 2 PM', 'Thu, Nov 12', '2:00 PM', 14 * 60, false),
+];
+/** Aisha's open times for the Baltimore Ave tour (Figma apartment page). */
+export const SLOTS = ALL_SLOTS.filter((s) => s.bookable);
+export const DEFAULT_SLOT_ID = 'sat14';
+export const slotById = (id: string) => ALL_SLOTS.find((s) => s.id === id) ?? ALL_SLOTS[1];
+export const TOUR_PRICE = '$30';
 
 /**
  * Seeded bedroom questions (Figma P1). Pin coordinates are plan pixels from the Figma plan.
@@ -197,8 +213,8 @@ export const SAMPLE_OBSERVATION = {
 export const CHAT_SEED: Omit<ChatMessage, 'id'>[] = [
   { from: 'renter', text: 'Hi Aisha! The listing mentions a roof deck. Could you check whether tenants can actually use it?', at: '3:10 PM', day: 'Monday, Nov 9' },
   { from: 'guide', text: 'Sure — I’ll ask the building manager and film the roof door while I’m there.', at: '3:24 PM', day: 'Monday, Nov 9' },
-  { from: 'renter', text: 'Thanks! Does Saturday morning work for the tour?', at: '3:25 PM', day: 'Monday, Nov 9' },
-  { from: 'guide', text: 'Sat 10 AM works. Send the request and I’ll confirm.', at: '3:31 PM', day: 'Monday, Nov 9' },
+  { from: 'renter', text: 'Thanks! When could you do the tour?', at: '3:25 PM', day: 'Monday, Nov 9' },
+  { from: 'guide', text: 'Any of my open times this week work. Pick one in the request and I’ll confirm.', at: '3:31 PM', day: 'Monday, Nov 9' },
 ];
 /** Sample guide reply shown after the tour request (Figma 4b). */
 export const CHAT_AFTER_REQUEST = { from: 'guide' as const, text: 'Got it — I’ll confirm shortly.', at: '3:42 PM' };
@@ -213,7 +229,7 @@ export function buildSampleTourB(now: string) {
     apartmentId: 'chestnut',
     guideId: GUIDE.id,
     stage: 'completed',
-    slotId: 'thu12',
+    slotId: 'chestnut-thu12',
     noPlan: false,
     planSentAt: now,
     requestedAt: now,
@@ -222,7 +238,6 @@ export function buildSampleTourB(now: string) {
     liveTime: 0,
     endedAt: null,
     mediaId: null, // no video file supplied for this sample tour
-    recordedLabel: 'Recorded Thu, Nov 12',
     isSample: true,
   };
   const evidence: Evidence[] = [
@@ -253,17 +268,17 @@ export function buildSampleTourC(now: string): Tour {
   return {
     id: TOUR_C_ID, apartmentId: 'pine', guideId: GUIDE.id, stage: 'requested', slotId: 'sun15', noPlan: true,
     planSentAt: null, requestedAt: now, nextPinNumber: 1, focusQuestionId: null, liveTime: 0, endedAt: null,
-    mediaId: null, recordedLabel: '', isSample: true,
+    mediaId: null, isSample: true,
   };
 }
 
 export const TOUR_A_ID = 'tour-baltimore-1';
 
-export function buildTourA(id: string, _createdAt?: string): Tour {
+export function buildTourA(id: string, slotId = DEFAULT_SLOT_ID): Tour {
   return {
-    id, apartmentId: 'baltimore', guideId: GUIDE.id, stage: 'planning', slotId: 'sat14', noPlan: false,
+    id, apartmentId: 'baltimore', guideId: GUIDE.id, stage: 'planning', slotId, noPlan: false,
     planSentAt: null, requestedAt: null, nextPinNumber: 1, focusQuestionId: null, liveTime: 0, endedAt: null,
-    mediaId: TOUR_A_VIDEO.id, recordedLabel: 'Recorded Sat, Nov 14', isSample: false,
+    mediaId: TOUR_A_VIDEO.id, isSample: false,
   };
 }
 

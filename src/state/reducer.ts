@@ -15,6 +15,9 @@ import {
 } from '../data/sampleData';
 import { locateOnPlan, planPoint } from '../data/floorPlan';
 import { clockAt, formatTime, nowClock } from '../lib/time';
+
+/** Start of a tour in minutes after midnight, from that tour's own schedule. */
+const tourStart = (s: DemoState, tourId: string) => slotById(s.tours[tourId]?.slotId ?? '').startMinutes;
 import type { ChatMessage, DemoState, Evidence, FollowUp, Point, Question, Tour } from './types';
 
 export const STATE_VERSION = 1;
@@ -36,7 +39,7 @@ export function matchSampleKey(roomId: string, text: string): { sampleKey: strin
 export const isBlank = (s: string) => s.trim().length === 0;
 
 export function createInitialState(nowIso = new Date().toISOString()): DemoState {
-  const tourA = buildTourA(TOUR_A_ID, nowIso);
+  const tourA = buildTourA(TOUR_A_ID);
   const questions: Record<string, Question> = {};
   for (const seed of SEED_QUESTIONS) {
     const id = `q-seed-${seed.sampleKey}`;
@@ -86,7 +89,7 @@ export function createInitialState(nowIso = new Date().toISOString()): DemoState
 }
 
 export type Action =
-  | { type: 'SELECT_SLOT'; slotId: string }
+  | { type: 'SELECT_SLOT'; slotId: string; tourId?: string }
   | { type: 'ADD_QUESTION'; tourId: string; text: string; plan: Point; source: 'plan' | 'live'; video?: { point: Point; time: number } | null; at?: string }
   | { type: 'EDIT_QUESTION'; id: string; text: string }
   | { type: 'REMOVE_QUESTION'; id: string }
@@ -134,7 +137,7 @@ function applySampleEvent(s: DemoState, q: Question, tourTime: number): DemoStat
       ...q,
       status: 'answered',
       reason: null,
-      answer: { text: ev.text, shortText: ev.shortText, by: GUIDE.name, at: clockAt(tourTime), tourTime, moment: ev.moment, evidenceIds: ids },
+      answer: { text: ev.text, shortText: ev.shortText, by: GUIDE.name, at: clockAt(tourStart(s, q.tourId), tourTime), tourTime, moment: ev.moment, evidenceIds: ids },
     };
     return setQ({ ...s, evidence }, answered);
   }
@@ -163,7 +166,7 @@ function addObservation(s: DemoState, tourId: string, tourTime: number): DemoSta
         plan: SAMPLE_OBSERVATION.plan,
         video: SAMPLE_OBSERVATION.video,
         by: GUIDE.name,
-        at: clockAt(Math.max(tourTime, SAMPLE_OBSERVATION.video.time)),
+        at: clockAt(tourStart(s, tourId), Math.max(tourTime, SAMPLE_OBSERVATION.video.time)),
         evidenceIds: [evId],
         followUps: [],
       },
@@ -180,7 +183,14 @@ function notAnsweredReason(q: Question, early: boolean) {
 export function reducer(s: DemoState, a: Action): DemoState {
   switch (a.type) {
     case 'SELECT_SLOT':
-      return { ...s, selectedSlotId: a.slotId };
+      // the slot belongs to the tour being planned; tours already requested keep theirs
+      const draft = a.tourId ? s.tours[a.tourId] : undefined;
+      if (draft && draft.stage !== 'planning') return s;
+      return {
+        ...s,
+        selectedSlotId: a.slotId,
+        tours: draft ? { ...s.tours, [draft.id]: { ...draft, slotId: a.slotId } } : s.tours,
+      };
 
     case 'ADD_QUESTION': {
       const tour = s.tours[a.tourId];
@@ -257,7 +267,7 @@ export function reducer(s: DemoState, a: Action): DemoState {
         questions = Object.fromEntries(Object.entries(s.questions).filter(([, q]) => q.tourId !== tour.id));
       }
       const firstRequest = tour.stage === 'planning';
-      const slot = slotById(s.selectedSlotId);
+      const slot = slotById(tour.slotId);
       const chat = firstRequest
         ? [
             ...s.chat,
@@ -274,7 +284,6 @@ export function reducer(s: DemoState, a: Action): DemoState {
           [tour.id]: {
             ...tour,
             stage: 'requested',
-            slotId: s.selectedSlotId,
             noPlan: a.type === 'REQUEST_NO_PLAN',
             planSentAt: a.type === 'SEND_PLAN' ? at : null,
             requestedAt: tour.requestedAt ?? at,
@@ -300,7 +309,7 @@ export function reducer(s: DemoState, a: Action): DemoState {
       const tour = q && s.tours[q.tourId];
       if (!q || !tour || tour.stage !== 'live') return s;
       return {
-        ...setQ(s, { ...q, focus: { sentAt: clockAt(a.tourTime, false), tourTime: a.tourTime } }),
+        ...setQ(s, { ...q, focus: { sentAt: clockAt(tourStart(s, q.tourId), a.tourTime, false), tourTime: a.tourTime } }),
         tours: { ...s.tours, [tour.id]: { ...tour, focusQuestionId: q.id } },
       };
     }
@@ -315,7 +324,7 @@ export function reducer(s: DemoState, a: Action): DemoState {
       const q = s.questions[a.id];
       const tour = q && s.tours[q.tourId];
       if (!q || !tour || tour.stage !== 'live' || tour.focusQuestionId !== q.id || q.status !== 'to_check') return s;
-      return setQ(s, { ...q, status: 'checking', checkingAt: clockAt(a.tourTime, false) });
+      return setQ(s, { ...q, status: 'checking', checkingAt: clockAt(tourStart(s, q.tourId), a.tourTime, false) });
     }
 
     case 'GUIDE_SEND_SAMPLE': {
@@ -335,7 +344,9 @@ export function reducer(s: DemoState, a: Action): DemoState {
       if (a.kind === 'message' && isBlank(a.text)) return s;
       const at = a.at ?? new Date().toISOString();
       const [id, idCounter] = nextId(s, 'fu');
+      const ownerTour = a.target === 'question' ? s.questions[a.id]?.tourId : s.observations[a.id]?.tourId;
       const fu: FollowUp = { id, kind: a.kind, text: a.kind === 'message' ? a.text.trim() : '', sentAt: at, tourTime: a.tourTime };
+      if (a.tourTime != null && ownerTour) fu.clock = clockAt(tourStart(s, ownerTour), a.tourTime, false);
       if (a.target === 'question') {
         const q = s.questions[a.id];
         if (!q) return s;
@@ -381,7 +392,7 @@ export function reducer(s: DemoState, a: Action): DemoState {
     case 'NEW_TOUR': {
       const [n, idCounter] = nextId(s, 'tour');
       const id = `tour-${a.apartmentId}-${n}`;
-      const t = buildTourA(id, new Date().toISOString());
+      const t = buildTourA(id, s.selectedSlotId);
       return { ...s, idCounter, tours: { ...s.tours, [id]: t }, tourOrder: [id, ...s.tourOrder] };
     }
 

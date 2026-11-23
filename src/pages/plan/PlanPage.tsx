@@ -32,12 +32,13 @@ export function PlanPage() {
 
   const tour = state.tours[tourId];
   if (!tour) return <NotFound />;
+  if (tour.isSample) return <Redirect to={`/tours/${tour.id}/requested`} />; // sample tours have no floor plan
   if (tour.stage === 'live') return <Redirect to={`/tours/${tour.id}/live`} />;
   if (tour.stage === 'completed') return <Redirect to={`/tours/${tour.id}/review`} />;
   if (tour.stage === 'ended_early') return <Redirect to={`/tours/${tour.id}/ended`} />;
 
   const apt = APARTMENTS[tour.apartmentId as ApartmentId];
-  const slot = slotById(tour.stage === 'planning' ? state.selectedSlotId : tour.slotId);
+  const slot = slotById(tour.slotId);
   const questions = questionsForTour(state, tour.id);
   const selected = questions.find((q) => q.id === selectedId) ?? null;
   const sent = tour.stage === 'requested' && !!tour.planSentAt && !reopened;

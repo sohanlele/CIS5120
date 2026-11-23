@@ -1,12 +1,14 @@
 import { APARTMENTS, GUIDE, type ApartmentId } from '../../data/sampleData';
 import type { TourVideo } from '../../data/media';
-import { clockAt, formatTime } from '../../lib/time';
+import { formatClock, formatTime } from '../../lib/time';
+import { tourSlot } from '../../state/selectors';
 import type { Tour } from '../../state/types';
 import { Icon } from '../../components/Icon';
 import { Wordmark } from '../../components/TopNav';
 
 export function LiveHeader({ tour, media, time, onLeave }: { tour: Tour; media: TourVideo; time: number; onLeave: () => void }) {
   const apt = APARTMENTS[tour.apartmentId as ApartmentId];
+  const slot = tourSlot(tour);
   return (
     <header className="topnav live">
       <Wordmark />
@@ -14,7 +16,7 @@ export function LiveHeader({ tour, media, time, onLeave }: { tour: Tour; media: 
       <div className="grow">
         <div className="t-body-strong wrap">Live tour · {apt.title.replace('1BR · ', '1BR ')}</div>
         <div className="t-caption muted">
-          with {GUIDE.name} · Sat, Nov 14 · started {clockAt(0)}
+          with {GUIDE.name} · {slot.date} · started {formatClock(slot.startMinutes)}
         </div>
       </div>
       <span className="chip sample" title={media.standInNote}>

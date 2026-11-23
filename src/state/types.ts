@@ -25,6 +25,8 @@ export type FollowUp = {
   sentAt: string;
   /** video time (s) when sent during a live tour, else null */
   tourTime: number | null;
+  /** tour clock time when sent during a live tour ("4:03"), derived from that tour's schedule */
+  clock?: string;
 };
 
 export type Evidence = {
@@ -68,7 +70,7 @@ export type Question = {
   sampleKey: string | null;
   /** comparison topic, only for sample questions (never inferred from text) */
   topic: 'light' | 'outlets' | 'water' | 'laundry' | null;
-  focus: { sentAt: string; tourTime: number } | null;
+  focus: { sentAt: string; tourTime: number } | null; // sentAt = tour clock, e.g. "10:21"
   checkingAt: string | null;
   answer: Answer | null;
   /** where the guide looked at this in the recording when she couldn't verify it */
@@ -116,7 +118,6 @@ export type Tour = {
   endedAt: number | null; // video time when the tour ended
   /** recording: which media entry plays in the recorded review (null = no video for this sample tour) */
   mediaId: string | null;
-  recordedLabel: string; // "Recorded Sat, Nov 14"
   /** completed sample tours shipped with the demo (e.g. Chestnut St) */
   isSample: boolean;
 };

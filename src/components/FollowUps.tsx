@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { GUIDE } from '../data/sampleData';
-import { clockAt } from '../lib/time';
 import { isBlank } from '../state/reducer';
 import type { FollowUp } from '../state/types';
 import { Icon } from './Icon';
 
 function sentAt(f: FollowUp) {
-  // live-tour follow-ups use the tour clock; later ones use the real time they were sent
-  if (f.tourTime != null) return clockAt(f.tourTime, false);
+  // live-tour follow-ups show that tour's clock; later ones the real time they were sent
+  if (f.clock) return f.clock;
   return new Date(f.sentAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 }
 

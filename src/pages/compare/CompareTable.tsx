@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { APARTMENTS, GUIDE, type ApartmentId } from '../../data/sampleData';
 import { useStore } from '../../state/useStore';
-import { compareRows, type CompareCell } from '../../state/selectors';
+import { compareRows, recordedLabel, type CompareCell } from '../../state/selectors';
 import { DemoBar } from '../../components/DemoControls';
 import { Icon } from '../../components/Icon';
 import { SourceChip } from '../../components/StatusChip';
@@ -106,7 +106,7 @@ export function CompareTable() {
                   <th key={tour.id}>
                     <div className="t-h3">{APARTMENTS[tour.apartmentId as ApartmentId].compareTitle}</div>
                     <div className="t-caption muted">
-                      {tour.recordedLabel} · with {GUIDE.name}
+                      {recordedLabel(tour)} · with {GUIDE.name}
                     </div>
                   </th>
                 ))}

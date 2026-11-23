@@ -4,7 +4,7 @@ import { APARTMENTS, GUIDE, type ApartmentId } from '../../data/sampleData';
 import { locationLabel } from '../../data/floorPlan';
 import { formatTime } from '../../lib/time';
 import { useStore } from '../../state/useStore';
-import { evidenceFor, hasRequestedFollowUp } from '../../state/selectors';
+import { evidenceFor, hasRequestedFollowUp, recordedLabel, tourSlot } from '../../state/selectors';
 import type { Evidence, Observation, Question, Tour } from '../../state/types';
 import { FollowUpForm, FollowUpList } from '../../components/FollowUps';
 import { Icon } from '../../components/Icon';
@@ -36,14 +36,15 @@ export function ReviewHeader({ tour, back }: { tour: Tour; back: ReactNode }) {
           Recorded tour · {apt.shortTitle}
         </h1>
         <p className="t-body muted">
-          {tour.recordedLabel} · {media && formatTime(recordingEnd(tour, media))}
+          {recordedLabel(tour)} at {tourSlot(tour).time}
+          {media && ` · ${formatTime(recordingEnd(tour, media))}`}
           {endedEarly ? ' recorded before you left' : ''} · with {GUIDE.name} · reviewed by room
         </p>
       </div>
       <button type="button" className="btn secondary" onClick={() => navigate('/compare')} data-testid="compare-tours">
         <Icon name="layers" /> Compare tours
       </button>
-      <ShortlistButton saved={state.shortlist.includes(apt.id)} onToggle={() => dispatch({ type: 'TOGGLE_SHORTLIST', apartmentId: apt.id })} />
+      {apt.hasListing && <ShortlistButton saved={state.shortlist.includes(apt.id)} onToggle={() => dispatch({ type: 'TOGGLE_SHORTLIST', apartmentId: apt.id })} />}
     </div>
   );
 }

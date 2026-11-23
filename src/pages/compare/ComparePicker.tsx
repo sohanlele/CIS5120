@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { APARTMENTS, GUIDE, type ApartmentId } from '../../data/sampleData';
 import { useStore } from '../../state/useStore';
+import { tourSlot } from '../../state/selectors';
 import type { Tour } from '../../state/types';
 import { DemoBar } from '../../components/DemoControls';
 import { Icon } from '../../components/Icon';
@@ -9,7 +10,7 @@ import { compareBackLink } from './backLink';
 
 function describe(tour: Tour) {
   const apt = APARTMENTS[tour.apartmentId as ApartmentId];
-  if (tour.stage === 'completed') return `Recorded tour · ${tour.recordedLabel.replace('Recorded ', '')} · with ${GUIDE.name} · ${apt.rentShort}`;
+  if (tour.stage === 'completed') return `Recorded tour · ${tourSlot(tour).date} · with ${GUIDE.name} · ${apt.rentShort}`;
   if (tour.stage === 'ended_early') return 'Tour ended early · can’t be compared';
   return 'Tour not done yet · can’t be compared';
 }

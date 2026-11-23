@@ -7,16 +7,8 @@ import { isBlank } from '../state/reducer';
 import type { ChatMessage, TourStage } from '../state/types';
 import { DemoBar } from '../components/DemoControls';
 import { Icon } from '../components/Icon';
-import type { IconName } from '../components/iconPaths';
+import { TourStageChip } from '../components/StatusChip';
 import { BackLink, TopNav } from '../components/TopNav';
-
-const STAGE_LABEL: Record<TourStage, { className: string; icon: IconName; label: string }> = {
-  planning: { className: 'not_asked', icon: 'note', label: 'Not requested yet' },
-  requested: { className: 'checking', icon: 'clock', label: 'Awaiting confirmation' },
-  live: { className: 'couldnt_verify', icon: 'play', label: 'Live tour in progress' },
-  ended_early: { className: 'not_answered', icon: 'alert', label: 'Tour ended early' },
-  completed: { className: 'checked', icon: 'check-circle', label: 'Tour completed' },
-};
 
 const ACTION_LABEL: Record<TourStage, string> = {
   planning: 'Plan your tour',
@@ -49,8 +41,7 @@ export function ChatPage() {
   };
 
   const tourLink = tour && (tour.stage === 'requested' ? `/tours/${tour.id}/requested` : tourPath(tour));
-  const slot = slotById(!tour || tour.stage === 'planning' ? state.selectedSlotId : tour.slotId);
-  const stage = tour && STAGE_LABEL[tour.stage];
+  const slot = slotById(tour ? tour.slotId : state.selectedSlotId);
   const firstOfDay = new Set(state.chat.filter((m, i) => m.day && state.chat.findIndex((x) => x.day === m.day) === i).map((m) => m.id));
 
   return (
@@ -134,9 +125,9 @@ export function ChatPage() {
 
           <aside className="card pad col gap12">
             <h2 className="t-h3">Your tour request</h2>
-            {stage && (
-              <span className={`chip ${stage.className} self-start`}>
-                <Icon name={stage.icon} size={13} /> {stage.label}
+            {tour && (
+              <span className="self-start">
+                <TourStageChip stage={tour.stage} />
               </span>
             )}
             <div className="row t-body">

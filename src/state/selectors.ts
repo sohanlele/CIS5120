@@ -1,5 +1,5 @@
 import { ROOMS, roomName } from '../data/floorPlan';
-import { APARTMENTS, type ApartmentId } from '../data/sampleData';
+import { APARTMENTS, slotById, type ApartmentId } from '../data/sampleData';
 import { formatTime } from '../lib/time';
 import { questionMoment, recordingEnd, tourMedia } from './recording';
 import type { DemoState, Evidence, Observation, Question, Tour } from './types';
@@ -155,3 +155,9 @@ export function requestSummary(state: DemoState, tourId: string) {
   const spots = questions.map((q) => q.spotLabel ?? roomName(q.roomId).toLowerCase());
   return `${questions.length} pinned ${questions.length === 1 ? 'request' : 'requests'}: ${spots.join(', ')}`;
 }
+
+/** The tour's own schedule — the single source for every date and clock time shown for it. */
+export const tourSlot = (t: Tour) => slotById(t.slotId);
+export const recordedLabel = (t: Tour) => `Recorded ${tourSlot(t).date}`;
+export const toursFor = (s: DemoState, apartmentId: string) =>
+  s.tourOrder.map((id) => s.tours[id]).filter((t) => t && t.apartmentId === apartmentId);
