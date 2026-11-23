@@ -6,7 +6,8 @@ tour, reviews the recording by room, and compares two finished tours. Everything
 saved in `localStorage`.
 
 > The original implementation prompt is kept in [`docs/PROMPT.md`](docs/PROMPT.md); the follow-up fix list from
-> user testing is in [`docs/FIXES-PROMPT.md`](docs/FIXES-PROMPT.md). The renter in the sample data is **Justin**;
+> user testing is in [`docs/FIXES-PROMPT.md`](docs/FIXES-PROMPT.md), and the navigation / saved-data / schedule
+> round is in [`docs/NAVIGATION-PROMPT.md`](docs/NAVIGATION-PROMPT.md). The renter in the sample data is **Justin**;
 > the guide is **Aisha**.
 
 ## Run it
@@ -14,11 +15,12 @@ saved in `localStorage`.
 ```bash
 npm install
 npm run dev          # http://localhost:5173
-npm test             # Vitest – state transitions, derived counts, persistence, regressions (27 tests)
+npm test             # Vitest – state transitions, derived counts, persistence, regressions (36 tests)
 npm run build        # type-check + production build into dist/
 npm run preview      # serve the production build on http://localhost:4173
 npm run test:browser -- http://localhost:5173     # Playwright: main flow checks (needs a running app + Playwright/Chromium)
 npm run test:regressions -- http://localhost:5173 # Playwright: checks for the fixes in docs/FIXES-PROMPT.md
+npm run test:navigation -- http://localhost:5173  # Playwright: My tours, Shortlist, schedules (docs/NAVIGATION-PROMPT.md)
 ```
 
 Routes worth knowing:
@@ -26,6 +28,8 @@ Routes worth knowing:
 | Route | Screen (Figma frame) |
 | --- | --- |
 | `/` | Apartment + guide + request a tour (3) |
+| `/tours` | My tours — every saved tour, newest first |
+| `/shortlist` | Shortlist — saved apartments with links to their tours |
 | `/tours/:id/plan` | Plan your tour on the floor plan (P1–P5, P3b) |
 | `/tours/:id/requested` | Tour request sent (5) |
 | `/messages` | Chat with Aisha (4 / 4b) |
@@ -49,11 +53,27 @@ src/pages/         one folder or file per screen (apartment, plan, live, review,
 src/styles/        design tokens from Figma, base layout, components, screens
 e2e/               Playwright browser checks
 scripts/           rebuilds the stand-in tour clip
-docs/PROMPT.md     the original implementation prompt
+docs/              the prompts this was built from (PROMPT, FIXES-PROMPT, NAVIGATION-PROMPT)
 ```
 
 ## What is implemented
 
+- **My tours** (`/tours`, navbar) – one card per saved tour: drafts, requested, live, ended early and completed,
+  including the sample Chestnut St and Pine St tours. Each card shows the apartment, that tour's own date and
+  time, its progress and its status chip, and opens wherever that tour is: draft → plan, requested → plan or
+  request summary, live → live tour, ended early → the ended summary, completed → the review. Planning another
+  tour adds a new card and never replaces an older one; each tour keeps its own questions, answers, evidence,
+  follow-ups and recording cutoff. Empty state links to the apartment.
+- **Shortlist** (`/shortlist`, navbar) – “Save to shortlist” on the listing, the ended summary and the review all
+  toggle the same saved list, so the button always agrees with the page. One card per apartment (saving from
+  two tours, or an old duplicate entry, still shows one card), with “Open listing”, links to every tour of that
+  apartment, and “Remove from shortlist”. Empty state links to the apartment. Chestnut St and Pine St have no
+  listing screen, so they can't be saved and don't get an “Open listing” button.
+- **Schedules** – the time picked on the listing belongs to that tour (`Tour.slotId`). The plan, confirmation,
+  chat summary, live header (“Thu, Nov 12 · started 4:00 PM”), answer and follow-up clock times, ended summary,
+  review header and My tours all read it. Clock times are the tour's start time + elapsed video time;
+  recording timestamps (mm:ss) stay elapsed video time. Picking a time for a new tour only changes that draft;
+  requested and finished tours keep theirs.
 - **Apartment & entry** – listing facts with “Listing says / Not checked yet / Checked by guide” labels (rows
   switch to *Checked by guide* only after Aisha actually answers), time slots, “Plan your tour”, and the no-plan
   path (“Request tour without a plan”) which carries **zero** requests everywhere (confirmation, chat summary,
@@ -112,7 +132,8 @@ docs/PROMPT.md     the original implementation prompt
   PROTOTYPE chips. Her focus acknowledgement (“Received by Aisha”) appears immediately, as in Figma L2.
 - **Sample answers** are attached only to the seeded window/outlets questions and to a kitchen question whose
   text is exactly “Can you check the water pressure?” (the Figma P2 example). Editing that text detaches it.
-- Clock times during the live tour are 10:05 AM + video time.
+- Clock times during the live tour are the chosen slot's start time + video time (the simulated tour starts
+  exactly at the booked time).
 - The second tour (4205 Chestnut St) is completed sample data; the Pine St studio is “not done yet”.
 
 ## Media — what is still missing
@@ -161,15 +182,20 @@ bath.
    this face?”. The app uses the Figma text.
 2. **“Not checked” vs “Not answered”** – Figma’s leave overlay and E1 say “Not checked”; the prompt asks for
    “Not answered”. The app uses “Not answered” everywhere, including the leave overlay copy.
-3. **Navbar** – “Find a place” opens the apartment, “My tours” opens the current tour stage, “Messages” opens
-   chat. **“Shortlist”, “Back to recommendations” and “View all 31 reviews” are not interactive** (no screens
-   exist in scope) — tell us if they should do something.
-4. **Plan another tour** (E1) starts a new, empty plan for the same apartment.
+3. **Navbar** – “Find a place” opens the apartment, “My tours” opens the list of tours, “Messages” opens chat,
+   “Shortlist” opens saved apartments. **“Back to recommendations” and “View all 31 reviews” are still not
+   interactive** (no screens exist in scope). My tours and Shortlist have no Figma frames; they reuse the
+   existing cards, type styles and status chips.
+4. **Plan another tour** (E1, or “Plan your tour” on the listing after a tour is over) starts a new, empty plan
+   for the same apartment at the time selected on the listing; the older tour stays in My tours.
 5. **Zero-request plan** – “Send marked plan” is disabled with no pins; the zero path is “Request tour without
    a plan” (as in Figma).
 6. Added small labels for honesty: “Demo simulation · prerecorded clip”, a “Recorded” pill on recorded-tour
    headers, a “Demo controls · not part of the product” strip, and an explicit message when the video fails
    to load.
+7. **Save to shortlist on the listing** – Figma only has it on tour screens; it was added next to the listing
+   title so the Shortlist empty state leads somewhere you can save from.
+8. **Seeded chat** used to say “Sat 10 AM works”, which contradicted other times; it now says any open time works.
 
 ## Requirement mapping (research doc → app)
 
@@ -180,17 +206,21 @@ bath.
 | Tour video & playback (live vs recorded, pause/seek, prerecorded simulation) | Live: `/tours/:id/live` (LIVE chip, demo disclosure, real `<video>`). Recorded: moment view with play/pause, speed, scrub, room timeline |
 | Floor plan & sticky notes (pin to spots, point at video → sticky, keep room/location/timestamp, survives resize) | Plan editor; live “Look here” → “Save as question”; data in `Question.plan / roomId / spotLabel / video`; normalized coordinates (resize checks pass) |
 | Requests & answers (to check → checking → answered / couldn’t verify, evidence, follow-up, simulated guide matching question/location) | Live request panel + PROTOTYPE chips; `SAMPLE_GUIDE_EVENTS` keyed to specific questions; evidence thumbnails; follow-up threads |
+| Finding saved work (several tours, reopen any of them, saved apartments) | `/tours` lists every tour and opens it at its current state; `/shortlist` lists saved apartments with links to the listing and their tours; all in `localStorage` |
 | Reviewing a tour (end, refresh, reopen, note → recording, unanswered flagged) | Leave/End → `/tours/:id/ended` (pins and rows open answers, photos and the recording up to the end time; follow-ups on unanswered questions); finished tours: `/tours/:id/review` (Needs attention, room rows), pins/notes → moment view seeks |
 | Comparing apartments (two tours, light/outlets/water, evidence, missing info) | `/compare` → `/compare/view` → moment (answers, couldn’t-verify and live-question moments) or photo/still → Back to comparison |
 
 ## Tests (what was run)
 
-- `npm test` → 27/27 Vitest tests: the original 16 (seed, room derivation, outside clicks, pin numbering after
+- `npm test` → 36/36 Vitest tests: the original 16 (seed, room derivation, outside clicks, pin numbering after
   deletion, undo, exact-text sample matching, no-plan, focus vs checking, custom questions stay pending,
   observation counts, end early, finish-tour without recreating deletions, follow-up dedupe, comparison labels,
   persistence/reset) plus 11 regressions in `src/state/regressions.test.ts` (Justin, migrating an older save
   with notes/answers/follow-ups, early-end progress, recording clamp, no invented moments, unresolved-question
-  moment links, “View still”, follow-up labels per question, counts ignoring follow-ups and observations).
+  moment links, “View still”, follow-up labels per question, counts ignoring follow-ups and observations), plus
+  9 in `src/state/navigation.test.ts` (a second tour never changes the first one's data or cutoff, both survive
+  save/load, clocks come from each tour's own slot for all three slots, picking a time for a new tour leaves
+  older tours alone, migration of older saves, shortlist toggling without duplicates).
 - `npm run test:browser` → 90/90 checks of the main flow (`e2e/browser-checks.cjs`).
 - `npm run test:regressions` → 45/45 checks of the fixes (`e2e/regression-checks.cjs`): Justin in the header,
   chat and a saved session; answer → end early → refresh → reopen answer, photo and recording; clamped seeking
@@ -198,12 +228,19 @@ bath.
   comparison and back; one follow-up showing on one question only; Audio vs. the real `muted` state; stale
   plan warnings clearing on valid spot / save / cancel / dismiss; every control on 10 screens reachable above
   the demo strip at 1280×800 and 1440×900; `/hello-world` and `/hello-styles`.
-- Both browser suites were run against the dev server and against the production build (`npm run preview`).
+- `npm run test:navigation` → 41/41 checks (`e2e/navigation-checks.cjs`): each of the three times through plan,
+  confirmation, chat, live header, live answer, review and My tours; finish a tour → plan another → reopen the
+  first from My tours → refresh → both keep their own data; end early → plan another → reopen the ended tour's
+  answer, photo, follow-up and recording, which still stops at the cutoff; Shortlist empty state → save →
+  refresh → Open listing → open tour → remove → refresh; saving from two tours (and a duplicate entry) shows one
+  card linking to both tours; comparison evidence and Back to comparison keep the selection; My tours empty
+  state; no horizontal overflow at 1280 and 1440.
+- All three browser suites were run against the dev server and against the production build (`npm run preview`).
 
 ## AI code attribution
 
 This codebase was written by **Claude (Anthropic), via Claude Code**, from the group’s Figma design and the
-prompts in `docs/PROMPT.md` and `docs/FIXES-PROMPT.md`. Design tokens, icon paths, floor plan geometry, copy and photos were extracted from
+prompts in `docs/PROMPT.md`, `docs/FIXES-PROMPT.md` and `docs/NAVIGATION-PROMPT.md`. Design tokens, icon paths, floor plan geometry, copy and photos were extracted from
 the Figma file with read-only Figma MCP calls; the Figma file was not modified. The stand-in video was generated
 with ffmpeg from those photos. The group owns all product and design decisions; review the code before
 submitting it as part of the assignment.
