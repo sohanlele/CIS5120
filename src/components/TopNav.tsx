@@ -30,8 +30,10 @@ export function TopNav({ active }: { active?: Section }) {
           <Icon name="bookmark" /> Shortlist
         </span>
       </nav>
-      <div className="user">
-        <span className="avatar">{RENTER.initial}</span>
+      <div className="user" aria-label={`Signed in as ${RENTER.name}`} data-testid="renter">
+        <span className="avatar" aria-hidden="true">
+          {RENTER.initial}
+        </span>
         {RENTER.name}
       </div>
     </header>

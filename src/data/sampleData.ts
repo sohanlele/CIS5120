@@ -4,7 +4,9 @@ import { MOMENTS, PHOTOS, TOUR_A_VIDEO } from './media';
 import { planPoint } from './floorPlan';
 import type { ChatMessage, DemoState, Evidence, Observation, Question, Tour } from '../state/types';
 
-export const RENTER = { name: 'Maya', initial: 'M' };
+// The renter's name is only ever read from here (never saved into browser data), so renaming
+// updates every screen, including sessions that were saved under the old name.
+export const RENTER = { name: 'Justin', initial: 'J' };
 
 export const GUIDE = {
   id: 'aisha',

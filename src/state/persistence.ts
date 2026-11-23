@@ -20,12 +20,20 @@ export function loadState(storage: Reader | null = browserStorage()): DemoState 
     const raw = storage?.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as DemoState;
-      if (parsed?.version === STATE_VERSION && parsed.tours && parsed.questions) return parsed;
+      if (parsed?.version === STATE_VERSION && parsed.tours && parsed.questions) return migrate(parsed);
     }
   } catch {
     // unreadable JSON falls through to a fresh seed
   }
   return createInitialState();
+}
+
+/** Brings older saved sessions up to the current shape without dropping anything. */
+function migrate(state: DemoState): DemoState {
+  const questions = Object.fromEntries(
+    Object.entries(state.questions).map(([id, q]) => [id, { ...q, guideMoment: q.guideMoment ?? null, followUps: q.followUps ?? [] }]),
+  );
+  return { ...state, questions };
 }
 
 export function saveState(state: DemoState, storage: Writer | null = browserStorage()) {
