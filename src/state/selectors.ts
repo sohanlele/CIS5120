@@ -1,6 +1,7 @@
 import { ROOMS, roomName } from '../data/floorPlan';
 import { APARTMENTS, type ApartmentId } from '../data/sampleData';
 import { formatTime } from '../lib/time';
+import { questionMoment, recordingEnd, tourMedia } from './recording';
 import type { DemoState, Evidence, Observation, Question, Tour } from './types';
 
 export const questionsForTour = (s: DemoState, tourId: string): Question[] =>
@@ -89,21 +90,29 @@ function topicCell(s: DemoState, tour: Tour, topic: Question['topic']): CompareC
   return questionCell(s, tour, q, true);
 }
 
+/** Link to the question's saved moment in the recording, if one exists. Never invented. */
+function momentLink(tour: Tour, q: Question): CompareCell['evidence'] {
+  const media = tourMedia(tour);
+  const moment = media && questionMoment(q, recordingEnd(tour, media));
+  if (!moment) return null;
+  return { label: `View moment ${formatTime(moment.time)}`, to: `/tours/${tour.id}/moment/q/${q.id}?from=compare`, kind: 'moment' };
+}
+
 function questionCell(s: DemoState, tour: Tour, q: Question, useShort: boolean): CompareCell {
-  const fu = hasAnyFollowUp(q);
+  const followUpSent = hasAnyFollowUp(q);
+  const base = { followUpSent, question: q };
   if (q.status === 'answered' && q.answer) {
-    const ev = evidenceFor(s, q.answer.evidenceIds);
-    let evidence: CompareCell['evidence'] = null;
-    if (tour.mediaId && q.answer.moment) {
-      evidence = { label: `View moment ${formatTime(q.answer.moment.time)}`, to: `/tours/${tour.id}/moment/q/${q.id}?from=compare`, kind: 'moment' };
-    } else if (ev[0]) {
-      evidence = { label: ev[0].kind === 'photo' ? 'View photo' : 'View moment', to: `/evidence/${ev[0].id}?from=compare`, kind: ev[0].kind };
-    }
-    return { text: useShort ? q.answer.shortText : q.text, source: 'checked', evidence, followUpSent: fu, question: q };
+    const photo = evidenceFor(s, q.answer.evidenceIds)[0];
+    // a sample tour without video only has stills, so never call those a "moment"
+    const stillLink: CompareCell['evidence'] = photo
+      ? { label: photo.kind === 'photo' ? 'View photo' : 'View still', to: `/evidence/${photo.id}?from=compare`, kind: 'photo' }
+      : null;
+    return { ...base, text: useShort ? q.answer.shortText : q.text, source: 'checked', evidence: momentLink(tour, q) ?? stillLink };
   }
-  if (q.status === 'couldnt_verify') return { text: q.text, source: 'couldnt_verify', reason: q.reason, followUpSent: fu, question: q };
-  if (q.status === 'not_answered') return { text: q.text, source: 'not_answered', reason: q.reason, followUpSent: fu, question: q };
-  return { text: q.text, source: 'open', followUpSent: fu, question: q };
+  if (q.status === 'couldnt_verify' || q.status === 'not_answered') {
+    return { ...base, text: q.text, source: q.status, reason: q.reason, evidence: momentLink(tour, q) };
+  }
+  return { ...base, text: q.text, source: 'open' };
 }
 
 export function compareRows(s: DemoState, tourIds: string[]): CompareRow[] {
