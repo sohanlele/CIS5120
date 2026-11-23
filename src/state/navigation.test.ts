@@ -11,7 +11,7 @@ import type { DemoState } from './types';
 
 const A = TOUR_A_ID;
 const run = (s: DemoState, ...actions: Action[]) => actions.reduce(reducer, s);
-const kitchenSink = planPoint(597, 365);
+const kitchenSink = planPoint(599, 366);
 
 function memoryStorage() {
   const m = new Map<string, string>();
@@ -23,18 +23,18 @@ const roundTrip = (s: DemoState) => {
   return loadState(store);
 };
 
-/** Tour A on Thu 4 PM: answered, then ended early at 1:10. */
+/** Tour A on Thu 4 PM: windows answered at 0:20.5, then ended early at 0:22. */
 function endedEarlyOnThursday() {
   return run(
     createInitialState(),
     { type: 'SELECT_SLOT', slotId: 'thu12', tourId: A },
     { type: 'SEND_PLAN', tourId: A },
     { type: 'START_LIVE', tourId: A },
-    { type: 'FOCUS_QUESTION', id: 'q-seed-window', tourTime: 20 },
-    { type: 'GUIDE_START_CHECKING', id: 'q-seed-window', tourTime: 62 },
-    { type: 'GUIDE_SEND_SAMPLE', id: 'q-seed-window', tourTime: 65 },
-    { type: 'ADD_FOLLOWUP', target: 'question', id: 'q-seed-window', text: 'Is it brighter in the morning?', kind: 'message', tourTime: 66 },
-    { type: 'END_TOUR_EARLY', tourId: A, tourTime: 70 },
+    { type: 'FOCUS_QUESTION', id: 'q-seed-windows', tourTime: 18 },
+    { type: 'GUIDE_START_CHECKING', id: 'q-seed-windows', tourTime: 20 },
+    { type: 'GUIDE_SEND_SAMPLE', id: 'q-seed-windows', tourTime: 20.5 },
+    { type: 'ADD_FOLLOWUP', target: 'question', id: 'q-seed-windows', text: 'Is it brighter in the morning?', kind: 'message', tourTime: 21 },
+    { type: 'END_TOUR_EARLY', tourId: A, tourTime: 22 },
   );
 }
 
@@ -46,7 +46,7 @@ describe('several saved tours', () => {
     const s2 = run(s1, { type: 'NEW_TOUR', apartmentId: 'baltimore' });
     const b = newTourId(s1, s2);
     expect(s2.tours[A].stage).toBe('ended_early');
-    expect(s2.tours[A].endedAt).toBe(70);
+    expect(s2.tours[A].endedAt).toBe(22);
     expect(s2.tours[b].stage).toBe('planning');
     expect(questionsForTour(s2, b)).toHaveLength(0);
     expect(questionsForTour(s2, A)).toEqual(questionsForTour(s1, A));
@@ -56,11 +56,11 @@ describe('several saved tours', () => {
       { type: 'ADD_QUESTION', tourId: b, text: 'Can you check the water pressure?', plan: kitchenSink, source: 'plan' },
       { type: 'SEND_PLAN', tourId: b },
       { type: 'START_LIVE', tourId: b },
-      { type: 'FINISH_TOUR', tourId: b, duration: 150 },
+      { type: 'FINISH_TOUR', tourId: b, duration: 34.52 },
     );
     expect(questionsForTour(s3, A)).toEqual(questionsForTour(s1, A));
-    expect(recordingEnd(s3.tours[A], tourMedia(s3.tours[A])!)).toBe(70);
-    expect(recordingEnd(s3.tours[b], tourMedia(s3.tours[b])!)).toBe(150);
+    expect(recordingEnd(s3.tours[A], tourMedia(s3.tours[A])!)).toBe(22);
+    expect(recordingEnd(s3.tours[b], tourMedia(s3.tours[b])!)).toBe(34.52);
     expect(tourPath(s3.tours[A])).toBe(`/tours/${A}/ended`);
     expect(tourPath(s3.tours[b])).toBe(`/tours/${b}/review`);
     expect(toursFor(s3, 'baltimore').map((t) => t.id)).toEqual([b, A]);
@@ -74,7 +74,7 @@ describe('several saved tours', () => {
     expect(loaded.tourOrder).toEqual(s2.tourOrder);
     expect(loaded.tours[A]).toEqual(s2.tours[A]);
     expect(loaded.tours[b]).toEqual(s2.tours[b]);
-    const win = loaded.questions['q-seed-window'];
+    const win = loaded.questions['q-seed-windows'];
     expect(win.answer?.text).toBeTruthy();
     expect(win.followUps).toHaveLength(1);
     expect(win.answer!.evidenceIds.every((id) => loaded.evidence[id])).toBe(true);
@@ -84,14 +84,14 @@ describe('several saved tours', () => {
 describe('per-tour schedules', () => {
   it('clock times come from the tour schedule, not a fixed Saturday 10 AM', () => {
     const s = endedEarlyOnThursday();
-    const win = s.questions['q-seed-window'];
+    const win = s.questions['q-seed-windows'];
     expect(tourSlot(s.tours[A]).time).toBe('4:00 PM');
-    expect(win.answer!.at).toBe(clockAt(960, 65));
-    expect(win.answer!.at).toMatch(/^4:01/);
+    expect(win.answer!.at).toBe(clockAt(960, 20.5));
+    expect(win.answer!.at).toBe('4:00 PM');
     expect(win.focus!.sentAt).toMatch(/^4:00/);
-    expect(win.followUps[0].clock).toMatch(/^4:01/);
+    expect(win.followUps[0].clock).toMatch(/^4:00/);
     // recording timestamps stay elapsed seconds
-    expect(win.answer!.tourTime).toBe(65);
+    expect(win.answer!.tourTime).toBe(20.5);
     expect(recordedLabel(s.tours[A])).toBe('Recorded Thu, Nov 12');
   });
 
@@ -102,13 +102,13 @@ describe('per-tour schedules', () => {
       { type: 'SELECT_SLOT', slotId, tourId: A },
       { type: 'SEND_PLAN', tourId: A },
       { type: 'START_LIVE', tourId: A },
-      { type: 'FOCUS_QUESTION', id: 'q-seed-window', tourTime: 20 },
-      { type: 'GUIDE_START_CHECKING', id: 'q-seed-window', tourTime: 62 },
-      { type: 'GUIDE_SEND_SAMPLE', id: 'q-seed-window', tourTime: 65 },
+      { type: 'FOCUS_QUESTION', id: 'q-seed-windows', tourTime: 18 },
+      { type: 'GUIDE_START_CHECKING', id: 'q-seed-windows', tourTime: 20 },
+      { type: 'GUIDE_SEND_SAMPLE', id: 'q-seed-windows', tourTime: 20.5 },
     );
     expect(s.tours[A].slotId).toBe(slotId);
     expect(s.chat.some((m) => m.text.includes(slot.long))).toBe(true);
-    expect(s.questions['q-seed-window'].answer!.at).toBe(clockAt(slot.startMinutes, 65));
+    expect(s.questions['q-seed-windows'].answer!.at).toBe(clockAt(slot.startMinutes, 20.5));
   });
 
   it('picking a schedule for a new tour does not change an older tour', () => {

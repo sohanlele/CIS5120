@@ -1,0 +1,144 @@
+// Regression tests for the real walkthrough video (docs/WALKTHROUGH-PROMPT.md): the recording, plan,
+// sample answers and timestamps must agree with each other, and older saves keep their own recording.
+import { describe, expect, it } from 'vitest';
+import { createInitialState, reducer, type Action } from './reducer';
+import { questionsForTour } from './selectors';
+import { loadState, STORAGE_KEY } from './persistence';
+import { isLegacyTour, questionMoment, recordedSegments, recordingEnd, tourLayoutId, tourMedia } from './recording';
+import { FRAMES, MOMENTS, PHOTOS, STANDIN_VIDEO, WALKTHROUGH_VIDEO, roomSegments, shotAt } from '../data/media';
+import { APARTMENTS, SAMPLE_GUIDE_EVENTS, SAMPLE_OBSERVATIONS, SEED_QUESTIONS, TOUR_A_ID } from '../data/sampleData';
+import { LAYOUTS, locateOnPlan, planPoint } from '../data/floorPlan';
+import type { DemoState } from './types';
+
+const A = TOUR_A_ID;
+const V = WALKTHROUGH_VIDEO;
+const run = (s: DemoState, ...actions: Action[]) => actions.reduce(reducer, s);
+
+describe('walkthrough recording', () => {
+  it('uses the real file’s length, no stand-in label and no audio', () => {
+    expect(V.duration).toBe(34.52); // ffprobe of public/media/video/tour-a-walkthrough.mp4
+    expect(V.standIn).toBe(false);
+    expect(V.hasAudio).toBe(false);
+    expect(V.src).toMatch(/tour-a-walkthrough\.mp4$/);
+  });
+
+  it('has contiguous shots from 0 to the end, and room segments that return to rooms', () => {
+    expect(V.shots[0].start).toBe(0);
+    expect(V.shots.at(-1)!.end).toBe(V.duration);
+    V.shots.slice(1).forEach((s, i) => expect(s.start).toBe(V.shots[i].end));
+    const rooms = roomSegments(V).map((s) => s.roomId);
+    expect(rooms).toEqual(['hallway', 'kitchen', 'dining', 'living', 'laundry', 'living', 'kitchen', 'living', 'bedroom']);
+    expect(rooms).not.toContain('bath');
+  });
+
+  it('every moment exists in the video and is in the room it claims', () => {
+    expect(shotAt(V, MOMENTS.windows.time).roomId).toBe('living');
+    expect(shotAt(V, MOMENTS.microwave.time).roomId).toBe('kitchen');
+    expect(shotAt(V, MOMENTS.tap.time).roomId).toBe('kitchen');
+    expect(shotAt(V, MOMENTS.laundry.time).roomId).toBe('laundry');
+    for (const key of ['windows', 'microwave', 'water']) {
+      const ev = SAMPLE_GUIDE_EVENTS[key];
+      expect(ev.moment.time).toBeLessThan(V.duration);
+      expect(ev.checkFrom).toBeLessThanOrEqual(ev.moment.time);
+      for (const p of [ev.moment.video]) expect(p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1).toBe(true);
+      if (ev.kind === 'answer') for (const e of ev.evidence) expect(e.time!).toBeLessThan(V.duration);
+    }
+    expect(SAMPLE_OBSERVATIONS.walkthrough.video.time).toBeLessThan(V.duration);
+  });
+
+  it('sample replies make no measured or old-apartment claims', () => {
+    const text = JSON.stringify([SAMPLE_GUIDE_EVENTS.windows, SAMPLE_GUIDE_EVENTS.microwave, SAMPLE_GUIDE_EVENTS.water, SAMPLE_OBSERVATIONS.walkthrough]);
+    expect(text).not.toMatch(/northeast|outlet|crack|maintenance|\d+\s?(ft|feet|in|inches|″|′)/i);
+    expect(SAMPLE_GUIDE_EVENTS.water).toMatchObject({ kind: 'couldnt_verify', reason: 'The clip doesn’t show the tap running.' });
+  });
+
+  it('the listing and evidence only use frames from the walkthrough', () => {
+    const apt = APARTMENTS.baltimore;
+    const frames = Object.values(FRAMES) as string[];
+    expect([apt.hero, ...apt.thumbs].every((src) => frames.includes(src))).toBe(true);
+    expect([apt.hero, ...apt.thumbs]).not.toContain(PHOTOS.aExterior);
+    for (const key of ['windows', 'microwave']) {
+      const ev = SAMPLE_GUIDE_EVENTS[key];
+      if (ev.kind === 'answer') expect(ev.evidence.every((e) => frames.includes(e.image))).toBe(true);
+    }
+    expect(frames).toContain(SAMPLE_OBSERVATIONS.walkthrough.photo);
+  });
+});
+
+describe('approximate layout', () => {
+  it('seeded pins and the observation land in the rooms and spots they describe', () => {
+    for (const q of SEED_QUESTIONS) expect(locateOnPlan(planPoint(q.px, q.py))).toEqual({ roomId: q.roomId, spotLabel: q.spotLabel });
+    expect(locateOnPlan(SAMPLE_OBSERVATIONS.walkthrough.plan)).toMatchObject({ roomId: 'laundry' });
+  });
+
+  it('draws no bathroom, hallway or other unseen room', () => {
+    const ids = LAYOUTS.walkthrough.rooms.map((r) => r.id).sort();
+    expect(ids).toEqual(['bedroom', 'dining', 'kitchen', 'laundry', 'living']);
+  });
+
+  it('a full tour answers both seeded questions and can’t verify the water pressure', () => {
+    const s = run(
+      createInitialState(),
+      { type: 'ADD_QUESTION', tourId: A, text: 'Can you check the water pressure?', plan: planPoint(599, 366), source: 'plan' },
+      { type: 'ADD_QUESTION', tourId: A, text: 'Are the windows big?', plan: planPoint(400, 30), source: 'plan' },
+      { type: 'SEND_PLAN', tourId: A },
+      { type: 'START_LIVE', tourId: A },
+      { type: 'FINISH_TOUR', tourId: A, duration: V.duration },
+    );
+    const byText = Object.fromEntries(questionsForTour(s, A).map((q) => [q.text, q]));
+    expect(byText['How big are the windows in the living room?'].answer?.moment?.time).toBe(MOMENTS.windows.time);
+    expect(byText['Is there a microwave above the stove?'].answer?.shortText).toBe('Yes, mounted above the stove');
+    expect(byText['Can you check the water pressure?']).toMatchObject({ status: 'couldnt_verify', guideMoment: { time: MOMENTS.tap.time } });
+    // similar wording to a seeded question never borrows its answer
+    expect(byText['Are the windows big?']).toMatchObject({ status: 'not_answered', sampleKey: null, answer: null });
+    expect(recordingEnd(s.tours[A], tourMedia(s.tours[A])!)).toBe(V.duration);
+  });
+});
+
+describe('older saves keep their recording', () => {
+  /** A version-1 save: the tour finished with the stand-in clip and its old answer at 1:05. */
+  function v1Save() {
+    const s = createInitialState() as unknown as Record<string, unknown> & DemoState;
+    s.version = 1;
+    s.tours[A] = { ...s.tours[A], mediaId: 'tour-a-recording', stage: 'completed', endedAt: 150, liveTime: 150 };
+    for (const id of Object.keys(s.questions)) if (s.questions[id].tourId === A) delete s.questions[id];
+    s.questions['q-seed-window'] = {
+      id: 'q-seed-window', tourId: A, apartmentId: 'baltimore', pinNumber: 1, text: 'Which direction does this face?', roomId: 'bedroom',
+      spotLabel: 'window', plan: planPoint(245, 24), source: 'plan', video: null, createdAt: '', status: 'answered', sampleKey: 'window',
+      topic: 'light', focus: null, checkingAt: null, guideMoment: null, reason: null, followUps: [],
+      answer: { text: 'Faces northeast', shortText: 'Faces northeast', by: 'Aisha R.', at: '10:01 AM', tourTime: 65, moment: { time: 65, video: { x: 0.5, y: 0.4 } }, evidenceIds: [] },
+    };
+    return s;
+  }
+
+  it('loads without a reset and keeps the stand-in clip, its plan and its timestamps', () => {
+    const storage = { getItem: (k: string) => (k === STORAGE_KEY ? JSON.stringify(v1Save()) : null) };
+    const loaded = loadState(storage);
+    expect(loaded.version).toBe(2);
+    const tour = loaded.tours[A];
+    expect(isLegacyTour(tour)).toBe(true);
+    expect(tourMedia(tour)).toBe(STANDIN_VIDEO);
+    expect(tourLayoutId(tour)).toBe('standin');
+    const end = recordingEnd(tour, tourMedia(tour)!);
+    expect(end).toBe(150);
+    expect(questionMoment(loaded.questions['q-seed-window'], end)?.time).toBe(65);
+    expect(recordedSegments(tourMedia(tour)!, end).map((x) => x.roomId)).toContain('entry');
+  });
+
+  it('new tours after the update use the walkthrough', () => {
+    const storage = { getItem: (k: string) => (k === STORAGE_KEY ? JSON.stringify(v1Save()) : null) };
+    const s = run(loadState(storage), { type: 'NEW_TOUR', apartmentId: 'baltimore' });
+    const fresh = s.tours[s.tourOrder[0]];
+    expect(fresh.mediaId).toBe(V.id);
+    expect(isLegacyTour(fresh)).toBe(false);
+    expect(s.tours[A].mediaId).toBe('tour-a-recording');
+  });
+
+  it('a legacy draft keeps using its own plan for new pins', () => {
+    const s = createInitialState();
+    s.tours[A] = { ...s.tours[A], mediaId: 'tour-a-recording' };
+    // (479, 458) is the stove on the old plan; on the new layout it is nowhere near the stove
+    const next = run(s, { type: 'ADD_QUESTION', tourId: A, text: 'Gas or electric?', plan: planPoint(479, 458), source: 'plan' });
+    expect(questionsForTour(next, A).at(-1)).toMatchObject({ roomId: 'kitchen', spotLabel: 'stove' });
+  });
+});
