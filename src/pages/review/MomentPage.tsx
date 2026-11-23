@@ -4,7 +4,7 @@ import { GUIDE } from '../../data/sampleData';
 import { locationLabel, roomName } from '../../data/floorPlan';
 import { formatTime } from '../../lib/time';
 import { useStore } from '../../state/useStore';
-import { observationsForTour, questionsForTour } from '../../state/selectors';
+import { observationsForTour, questionsForTour, tourPath } from '../../state/selectors';
 import { isReviewable, observationMoment, questionMoment, recordingEnd, tourMedia } from '../../state/recording';
 import type { Evidence, Observation, Question } from '../../state/types';
 import { DemoBar } from '../../components/DemoControls';
@@ -33,7 +33,7 @@ export function MomentPage() {
   const tour = state.tours[tourId];
   const media = tour && tourMedia(tour);
   if (!tour || !media) return <NotFound />;
-  if (!isReviewable(tour)) return <Redirect to="/my-tour" />;
+  if (!isReviewable(tour)) return <Redirect to={tourPath(tour)} />;
 
   const question: Question | undefined = kind === 'q' ? state.questions[itemId] : undefined;
   const observation: Observation | undefined = kind === 'o' ? state.observations[itemId] : undefined;

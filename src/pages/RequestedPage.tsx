@@ -37,7 +37,7 @@ export function RequestedPage() {
       <TopNav active="tours" />
       <main className="page">
         <div className="page-head">
-          <BackLink to="/">Back to apartment</BackLink>
+          {tour.isSample ? <BackLink to="/tours">Back to My tours</BackLink> : <BackLink to="/">Back to apartment</BackLink>}
         </div>
         <div className="card pad col gap20 confirmation">
           <div className="col gap8 center confirmation-head">
@@ -70,7 +70,13 @@ export function RequestedPage() {
             ))}
           </dl>
 
-          {tour.stage === 'requested' && (
+          {tour.isSample && (
+            <p className="t-caption muted row gap4" data-testid="sample-request">
+              <Icon name="info" size={13} /> Sample request for another apartment. There’s no floor plan or recording for it in this prototype, so it can’t be planned
+              or started.
+            </p>
+          )}
+          {tour.stage === 'requested' && !tour.isSample && (
             <div className="row end">
               <button type="button" className="btn secondary" onClick={() => navigate('/messages')}>
                 <Icon name="message" /> Message {GUIDE.firstName}
@@ -82,7 +88,7 @@ export function RequestedPage() {
           )}
         </div>
       </main>
-      <DemoBar>{tour.stage === 'requested' && <DemoChip onClick={startLive}>Simulate · {slot.long} — live tour starts →</DemoChip>}</DemoBar>
+      <DemoBar>{tour.stage === 'requested' && !tour.isSample && <DemoChip onClick={startLive}>Simulate · {slot.long} — live tour starts →</DemoChip>}</DemoBar>
     </>
   );
 }

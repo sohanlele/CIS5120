@@ -1,9 +1,9 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { APARTMENTS, GUIDE, type ApartmentId } from '../data/sampleData';
 import { locationLabel } from '../data/floorPlan';
-import { formatTime } from '../lib/time';
+import { clockAt, formatTime } from '../lib/time';
 import { useStore } from '../state/useStore';
-import { countQuestions, observationsForTour, questionsForTour } from '../state/selectors';
+import { countQuestions, observationsForTour, questionsForTour, tourSlot, tourPath } from '../state/selectors';
 import { DemoBar } from '../components/DemoControls';
 import { FloorPlan } from '../components/FloorPlan';
 import { Icon } from '../components/Icon';
@@ -23,7 +23,7 @@ export function EndedPage() {
   const navigate = useNavigate();
   const tour = state.tours[tourId];
   if (!tour) return <NotFound />;
-  if (tour.stage !== 'ended_early') return <Redirect to="/my-tour" />;
+  if (tour.stage !== 'ended_early') return <Redirect to={tourPath(tour)} />;
 
   const apt = APARTMENTS[tour.apartmentId as ApartmentId];
   const questions = questionsForTour(state, tour.id);
@@ -48,7 +48,7 @@ export function EndedPage() {
             </span>
             <h1 className="t-h1">{apt.title}</h1>
             <p className="t-body muted">
-              You ended the live tour at {formatTime(tour.endedAt ?? 0)}, before every request was checked. Only what {GUIDE.firstName} actually checked is marked.
+              You ended the live tour at {clockAt(tourSlot(tour).startMinutes, tour.endedAt ?? 0)} on {tourSlot(tour).date} ({formatTime(tour.endedAt ?? 0)} into the recording), before every request was checked. Only what {GUIDE.firstName} actually checked is marked.
             </p>
           </div>
           <ShortlistButton saved={state.shortlist.includes(apt.id)} onToggle={() => dispatch({ type: 'TOGGLE_SHORTLIST', apartmentId: apt.id })} />

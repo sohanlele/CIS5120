@@ -1,6 +1,6 @@
 import { GUIDE } from '../data/sampleData';
-import type { QuestionStatus } from '../state/types';
-import { STATUS } from './status';
+import type { QuestionStatus, TourStage } from '../state/types';
+import { STATUS, TOUR_STAGE } from './status';
 import { Icon } from './Icon';
 import type { IconName } from './iconPaths';
 
@@ -36,3 +36,12 @@ export function SourceChip({ kind, label }: { kind: Source; label?: string }) {
 }
 
 export const FollowUpSentChip = () => <SourceChip kind="followup" />;
+
+export function TourStageChip({ stage }: { stage: TourStage }) {
+  const { className, icon, label } = TOUR_STAGE[stage];
+  return (
+    <span className={`chip ${className}`} data-stage={stage}>
+      <Icon name={icon} size={13} /> {label}
+    </span>
+  );
+}

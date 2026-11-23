@@ -6,6 +6,7 @@ import { DemoBar } from '../../components/DemoControls';
 import { FloorPlanDrawing } from '../../components/FloorPlanDrawing';
 import { Icon } from '../../components/Icon';
 import { SourceChip } from '../../components/StatusChip';
+import { ShortlistButton } from '../../components/ShortlistButton';
 import { TopNav } from '../../components/TopNav';
 
 export function ApartmentPage() {
@@ -74,7 +75,10 @@ export function ApartmentPage() {
                   <Icon name="info" size={13} /> Sample listing
                 </span>
               </div>
-              <h1 className="t-display">{apt.title}</h1>
+              <div className="row between wrap-items gap12">
+                <h1 className="t-display">{apt.title}</h1>
+                <ShortlistButton saved={state.shortlist.includes(apt.id)} onToggle={() => dispatch({ type: 'TOGGLE_SHORTLIST', apartmentId: apt.id })} />
+              </div>
               <div className="row gap16 wrap-items muted">
                 <span className="row t-body-strong listing-rent">
                   <Icon name="bookmark" />
@@ -174,7 +178,7 @@ export function ApartmentPage() {
               <div className="t-body-strong">{GUIDE.firstName}’s available times · November</div>
               <div className="row wrap-items" role="radiogroup" aria-label="Tour time">
                 {SLOTS.map((slot) => {
-                  const selected = state.selectedSlotId === slot.id;
+                  const selected = (tour && !tourOver ? tour.slotId : state.selectedSlotId) === slot.id;
                   return (
                     <button
                       key={slot.id}
@@ -183,7 +187,7 @@ export function ApartmentPage() {
                       aria-checked={selected}
                       className={`btn sm pill slot ${selected ? 'toggled' : 'secondary'}`}
                       disabled={inProgress && !selected}
-                      onClick={() => dispatch({ type: 'SELECT_SLOT', slotId: slot.id })}
+                      onClick={() => dispatch({ type: 'SELECT_SLOT', slotId: slot.id, tourId: tour?.stage === 'planning' ? tour.id : undefined })}
                     >
                       {slot.label} {selected && <Icon name="check" size={14} />}
                     </button>

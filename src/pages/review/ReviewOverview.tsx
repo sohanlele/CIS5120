@@ -1,9 +1,9 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { GUIDE } from '../../data/sampleData';
+import { APARTMENTS, GUIDE, type ApartmentId } from '../../data/sampleData';
 import { locationLabel, roomName } from '../../data/floorPlan';
 import { formatTime } from '../../lib/time';
 import { useStore } from '../../state/useStore';
-import { countQuestions, evidenceFor, needsAttention, observationsForTour, questionsForTour, roomSummaries, type Counts, type RoomSummary } from '../../state/selectors';
+import { countQuestions, evidenceFor, needsAttention, observationsForTour, questionsForTour, roomSummaries, tourPath, type Counts, type RoomSummary } from '../../state/selectors';
 import type { Question } from '../../state/types';
 import { DemoBar } from '../../components/DemoControls';
 import { FloorPlan } from '../../components/FloorPlan';
@@ -39,8 +39,7 @@ export function ReviewOverview() {
   const navigate = useNavigate();
   const tour = state.tours[tourId];
   if (!tour) return <NotFound />;
-  if (tour.stage !== 'completed') return <Redirect to="/my-tour" />;
-  if (!tour.mediaId) return <NotFound message="This sample tour has no recorded video in the prototype. Open it from the comparison instead." />;
+  if (tour.stage !== 'completed') return <Redirect to={tourPath(tour)} />;
 
   const questions = questionsForTour(state, tour.id);
   const observations = observationsForTour(state, tour.id);
@@ -48,7 +47,18 @@ export function ReviewOverview() {
   const attention = needsAttention(questions);
   const answered = questions.filter((q) => q.status === 'answered');
   const rooms = roomSummaries(state, tour.id);
-  const openQuestion = (q: Question) => navigate(`/tours/${tour.id}/moment/q/${q.id}`);
+  const apt = APARTMENTS[tour.apartmentId as ApartmentId];
+  // The Chestnut St sample tour has no recording or floor plan, only photos/stills.
+  const hasRecording = !!tour.mediaId;
+  const questionLink = (q: Question) => {
+    if (hasRecording) return `/tours/${tour.id}/moment/q/${q.id}`;
+    const evidenceId = q.answer?.evidenceIds[0];
+    return evidenceId ? `/evidence/${evidenceId}` : null;
+  };
+  const openQuestion = (q: Question) => {
+    const link = questionLink(q);
+    if (link) navigate(link);
+  };
 
   const allTiles: { n: number; label: string; status: string; icon: IconName }[] = [
     { n: counts.answered, label: 'Answered', status: 'answered', icon: 'check-circle' },
@@ -61,9 +71,19 @@ export function ReviewOverview() {
     <>
       <TopNav active="tours" />
       <main className="page">
-        <ReviewHeader tour={tour} back={<BackLink to="/">Back to apartment</BackLink>} />
+        <ReviewHeader tour={tour} back={<BackLink to="/tours">Back to My tours</BackLink>} />
 
         <div className="two-col review">
+          {!hasRecording && (
+            <section className="card pad col gap12" data-testid="no-recording">
+              <img className="evidence-image" src={apt.hero} alt={apt.title} />
+              <p className="t-body muted">
+                Sample tour: no floor plan or recording was provided for this apartment, so it can’t be explored by room. The photos and stills {GUIDE.firstName} took are
+                linked from each answer.
+              </p>
+            </section>
+          )}
+          {hasRecording && (
           <section className="card pad">
             <div className="row section-title">
               <h2 className="t-h3">Explore by room</h2>
@@ -89,6 +109,7 @@ export function ReviewOverview() {
               }))}
             />
           </section>
+          )}
 
           <section className="card pad col gap16">
             <div className="col gap4">
@@ -122,7 +143,7 @@ export function ReviewOverview() {
                 <div key={q.id} className="attention-item col gap4">
                   <div className="row top">
                     <PinBadge n={q.pinNumber} status={q.status} inline />
-                    <button type="button" className="plain-btn grow" onClick={() => openQuestion(q)}>
+                    <button type="button" className="plain-btn grow" onClick={() => openQuestion(q)} disabled={!questionLink(q)}>
                       <span className="t-caption muted block">
                         {locationLabel(q.roomId, q.spotLabel)}
                         {q.source === 'live' && ' · asked live'}
@@ -145,7 +166,8 @@ export function ReviewOverview() {
               <div className="col gap8">
                 {answered.map((q) => {
                   const hasPhoto = q.answer && evidenceFor(state, q.answer.evidenceIds).some((e) => e.kind === 'photo');
-                  const sources = [hasPhoto && 'photo', q.answer?.moment && `moment ${formatTime(q.answer.moment.time)}`].filter(Boolean).join(' + ');
+                  const hasStill = q.answer && evidenceFor(state, q.answer.evidenceIds).some((e) => e.kind === 'moment' && e.time == null);
+                  const sources = [hasPhoto && 'photo', hasStill && 'still', q.answer?.moment && `moment ${formatTime(q.answer.moment.time)}`].filter(Boolean).join(' + ');
                   return (
                     <button key={q.id} type="button" className="plain-btn row top" onClick={() => openQuestion(q)}>
                       <span className="teal">
@@ -170,11 +192,12 @@ export function ReviewOverview() {
               <div className="col gap8">
                 <div className="t-caption-strong muted">Added by {GUIDE.firstName} · not one of your questions</div>
                 {observations.map((o) => (
-                  <button key={o.id} type="button" className="req" onClick={() => navigate(`/tours/${tour.id}/moment/o/${o.id}`)}>
+                  <button key={o.id} type="button" className="req" disabled={!hasRecording} onClick={() => navigate(`/tours/${tour.id}/moment/o/${o.id}`)}>
                     <ObservationMarker />
                     <span className="grow">
                       <span className="t-caption muted block">
-                        {locationLabel(o.roomId, o.spotLabel)} · {formatTime(o.video.time)}
+                        {locationLabel(o.roomId, o.spotLabel)}
+                        {hasRecording && ` · ${formatTime(o.video.time)}`}
                       </span>
                       <span className="t-body">{o.title}</span>
                     </span>
@@ -184,6 +207,7 @@ export function ReviewOverview() {
               </div>
             )}
 
+            {hasRecording && (
             <div className="col gap8">
               <div className="t-caption-strong muted">Rooms</div>
               {rooms.map((r) => (
@@ -194,6 +218,7 @@ export function ReviewOverview() {
                 </button>
               ))}
             </div>
+            )}
           </section>
         </div>
       </main>

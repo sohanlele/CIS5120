@@ -4,7 +4,7 @@ import { roomName } from '../../data/floorPlan';
 import { shotAt } from '../../data/media';
 import { formatTime } from '../../lib/time';
 import { useStore } from '../../state/useStore';
-import { observationsForTour, questionsForTour } from '../../state/selectors';
+import { observationsForTour, questionsForTour, tourPath } from '../../state/selectors';
 import { isReviewable, observationMoment, questionMoment, recordedSegments, recordingEnd, tourMedia } from '../../state/recording';
 import type { Evidence } from '../../state/types';
 import { DemoBar } from '../../components/DemoControls';
@@ -27,7 +27,7 @@ export function RoomPage() {
   const tour = state.tours[tourId];
   if (!tour) return <NotFound />;
   const media = tourMedia(tour);
-  if (!isReviewable(tour) || !media) return <Redirect to="/my-tour" />;
+  if (!isReviewable(tour) || !media) return <Redirect to={tourPath(tour)} />;
 
   const end = recordingEnd(tour, media);
   const overview = tour.stage === 'ended_early' ? `/tours/${tour.id}/ended` : `/tours/${tour.id}/review`;

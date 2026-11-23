@@ -1,15 +1,11 @@
 import type { ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { RENTER } from '../data/sampleData';
-import { useStore } from '../state/useStore';
-import { currentTourFor, tourPath } from '../state/selectors';
 import { Icon } from './Icon';
 
-type Section = 'find' | 'tours' | 'messages';
+type Section = 'find' | 'tours' | 'messages' | 'shortlist';
 
 export function TopNav({ active }: { active?: Section }) {
-  const { state } = useStore();
-  const tour = currentTourFor(state, 'baltimore');
   const cls = (section: Section) => `navitem ${active === section ? 'active' : ''}`;
 
   return (
@@ -19,16 +15,15 @@ export function TopNav({ active }: { active?: Section }) {
         <NavLink to="/" className={cls('find')} end>
           <Icon name="search" /> Find a place
         </NavLink>
-        <NavLink to={tour ? tourPath(tour) : '/'} className={cls('tours')}>
+        <NavLink to="/tours" className={cls('tours')} end>
           <Icon name="calendar" /> My tours
         </NavLink>
         <NavLink to="/messages" className={cls('messages')}>
           <Icon name="message" /> Messages
         </NavLink>
-        {/* No shortlist page in this prototype's scope. */}
-        <span className="navitem inert" title="Not part of this prototype">
+        <NavLink to="/shortlist" className={cls('shortlist')}>
           <Icon name="bookmark" /> Shortlist
-        </span>
+        </NavLink>
       </nav>
       <div className="user" aria-label={`Signed in as ${RENTER.name}`} data-testid="renter">
         <span className="avatar" aria-hidden="true">

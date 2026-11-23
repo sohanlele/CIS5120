@@ -98,3 +98,11 @@
 .swatch { height: 56px; border-radius: 8px; border: 1px solid var(--border); }
 .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
 .icon-grid > div { align-items: center; }
+
+/* My tours, shortlist */
+.tour-card { padding: 12px; color: inherit; text-decoration: none; }
+.tour-card:hover { border-color: var(--border-strong); }
+.tour-card img { width: 96px; height: 64px; object-fit: cover; border-radius: 6px; }
+.tour-card.compact { padding: 10px 12px; background: var(--surface-muted); border-color: transparent; }
+.shortlist-card { display: flex; gap: 20px; padding: 16px; align-items: flex-start; }
+.shortlist-card > img { width: 280px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; flex: none; }

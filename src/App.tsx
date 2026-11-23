@@ -19,6 +19,8 @@ import { EvidencePage } from './pages/compare/EvidencePage';
 import { HelloWorld } from './pages/HelloWorld';
 import { HelloStyles } from './pages/HelloStyles';
 import { NotFound } from './pages/NotFound';
+import { MyToursPage } from './pages/tours/MyToursPage';
+import { ShortlistPage } from './pages/tours/ShortlistPage';
 
 /** "My tours" goes wherever the Baltimore Ave tour currently is. */
 function CurrentTour() {
@@ -47,6 +49,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<ApartmentPage />} />
           <Route path="/my-tour" element={<CurrentTour />} />
+          <Route path="/tours" element={<MyToursPage />} />
+          <Route path="/shortlist" element={<ShortlistPage />} />
           <Route path="/messages" element={<ChatPage />} />
           <Route path="/tours/:tourId/plan" element={<PlanPage />} />
           <Route path="/tours/:tourId/requested" element={<RequestedPage />} />
