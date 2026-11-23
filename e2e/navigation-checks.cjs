@@ -99,14 +99,14 @@ async function endEarly(page) {
     if (/Sat(urday)?,? Nov 14/.test(live) && slot.date !== 'Sat, Nov 14') where.push('live shows Saturday');
     await answerFirst(page);
     let s = await state(page);
-    const at = s.questions['q-seed-window'].answer.at;
+    const at = s.questions['q-seed-windows'].answer.at;
     if (!at.startsWith(slot.hour) || !at.endsWith(slot.time.slice(-2))) where.push(`answer clock ${at}`);
     if (!(await text(page.locator('body'))).includes(`Aisha · ${at}`)) where.push('live answer');
     await page.getByRole('button', { name: /tour ends/ }).click();
     await page.waitForURL('**/review');
     const review = await text(page.locator('main'));
     if (!review.includes(`Recorded ${slot.date} at ${slot.time}`)) where.push('review header');
-    await page.goto(BASE + `/tours/${id}/moment/q/q-seed-window`);
+    await page.goto(BASE + `/tours/${id}/moment/q/q-seed-windows`);
     await settle(page, 'moment-panel');
     if (!(await text(page.getByTestId('moment-panel'))).includes(`Aisha · ${at}`)) where.push('review answer');
     await nav(page, 'My tours');
@@ -118,7 +118,7 @@ async function endEarly(page) {
   // ── 2. finish a tour, start another, reopen the first from My tours ──────
   await fresh(page);
   await planFromListing(page, SLOTS[0]);
-  await addPlanQuestion(page, 597, 365, 'Can you check the water pressure?');
+  await addPlanQuestion(page, 599, 366, 'Can you check the water pressure?');
   await page.getByTestId('send-plan').click();
   await goLive(page);
   await answerFirst(page);
@@ -128,7 +128,7 @@ async function endEarly(page) {
   const aQuestions = Object.values(s.questions).filter((q) => q.tourId === A);
   const second = await planFromListing(page, SLOTS[2]);
   check('Plan your tour after a finished tour starts a new tour', second !== A && (await page.getByTestId('request-count').count()) >= 0);
-  await addPlanQuestion(page, 105, 468, 'Is this window drafty in winter?');
+  await addPlanQuestion(page, 400, 120, 'Is this window drafty in winter?');
   await page.getByTestId('send-plan').click();
   await nav(page, 'My tours');
   await settle(page, 'tour-list');
@@ -139,7 +139,7 @@ async function endEarly(page) {
   await page.getByTestId(`tour-card-${A}`).click();
   await page.waitForURL(`**/tours/${A}/review`);
   await settle(page, 'review-summary');
-  check('first tour reopens to its review', /Recorded Thu, Nov 12 at 4:00 PM/.test(await text(page.locator('main'))) && /Faces northeast/.test(await text(page.locator('main'))));
+  check('first tour reopens to its review', /Recorded Thu, Nov 12 at 4:00 PM/.test(await text(page.locator('main'))) && /floor to ceiling/.test(await text(page.locator('main'))));
   await page.reload();
   s = await state(page);
   check('after refresh, first tour keeps its questions and answers', JSON.stringify(Object.values(s.questions).filter((q) => q.tourId === A)) === JSON.stringify(aQuestions));
@@ -163,7 +163,7 @@ async function endEarly(page) {
   s = await state(page);
   const endedAt = s.tours[A].endedAt;
   const third = await planFromListing(page, SLOTS[1]);
-  await addPlanQuestion(page, 597, 365, 'Can you check the water pressure?');
+  await addPlanQuestion(page, 599, 366, 'Can you check the water pressure?');
   await page.getByTestId('send-plan').click();
   await page.reload();
   await nav(page, 'My tours');
@@ -172,18 +172,18 @@ async function endEarly(page) {
   await page.getByTestId(`tour-card-${A}`).click();
   await page.waitForURL(`**/tours/${A}/ended`);
   await settle(page, 'ended-count');
-  check('early-ended summary uses the Thursday clock', /ended the live tour at 4:0\d PM on Thu, Nov 12/.test(await text(page.locator('main'))));
+  check('early-ended summary uses the Thursday clock', /ended the live tour at 4:00 PM on Thu, Nov 12/.test(await text(page.locator('main'))));
   await page.getByTestId('ended-req-1').click();
-  await page.waitForURL('**/moment/q/q-seed-window');
+  await page.waitForURL('**/moment/q/q-seed-windows');
   await waitVideo(page);
   await page.waitForTimeout(300);
   const panel = await text(page.getByTestId('moment-panel'));
-  check('its answer opens', /Faces northeast/.test(panel));
+  check('its answer opens', /floor to ceiling/.test(panel));
   check('its follow-up is still there', /bright in the afternoon/.test(panel));
   await page.getByTestId('evidence-photo').click();
   check('its photo opens', (await page.getByRole('dialog').locator('img').count()) === 1);
   await page.keyboard.press('Escape');
-  check('recording opens at the answer moment', Math.abs((await videoTime(page)) - 65) < 0.5);
+  check('recording opens at the answer moment', Math.abs((await videoTime(page)) - 20.5) < 0.3);
   check('seek bar ends at the early-exit cutoff', Number(await page.locator('.scrub').getAttribute('max')) === endedAt);
   await page.evaluate((e) => (document.querySelector('video').currentTime = e - 1.5), endedAt);
   await page.getByTestId('play-toggle').click();
@@ -231,7 +231,7 @@ async function endEarly(page) {
   await page.waitForURL('**/review');
   await page.getByTestId('shortlist').click();
   const fourth = await planFromListing(page, SLOTS[1]);
-  await addPlanQuestion(page, 597, 365, 'Can you check the water pressure?');
+  await addPlanQuestion(page, 599, 366, 'Can you check the water pressure?');
   await page.getByTestId('send-plan').click();
   await goLive(page);
   await endEarly(page);

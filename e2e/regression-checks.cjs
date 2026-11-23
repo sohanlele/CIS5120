@@ -16,8 +16,14 @@ async function clickPlan(page, testId, px, py) {
   const b = await page.getByTestId(testId).boundingBox();
   await page.mouse.click(b.x + (px / 640) * b.width, b.y + (py / 530) * b.height);
 }
+/** Click at a fraction of the visible picture (the portrait walkthrough sits between side bars). */
 async function clickVideo(page, fx, fy) {
-  const b = await page.getByTestId('video-click-layer').boundingBox();
+  const b = await page.evaluate(() => {
+    const v = document.querySelector('video');
+    const r = v.getBoundingClientRect();
+    const k = Math.min(r.width / v.videoWidth, r.height / v.videoHeight);
+    return { x: r.x + (r.width - v.videoWidth * k) / 2, y: r.y + (r.height - v.videoHeight * k) / 2, width: v.videoWidth * k, height: v.videoHeight * k };
+  });
   await page.mouse.click(b.x + b.width * fx, b.y + b.height * fy);
 }
 async function fresh(page) {
@@ -49,13 +55,13 @@ async function addPlanQuestion(page, px, py, text) {
 async function finishedTour(page) {
   await fresh(page);
   await page.getByRole('button', { name: 'Plan your tour' }).click();
-  await addPlanQuestion(page, 597, 365, 'Can you check the water pressure?');
+  await addPlanQuestion(page, 599, 366, 'Can you check the water pressure?');
   await page.getByTestId('send-plan').click();
   await goLive(page);
-  await seekLive(page, 30);
+  await seekLive(page, 13);
   await clickVideo(page, 0.18, 0.5);
   await page.getByTestId('save-as-question').click();
-  await clickPlan(page, 'live-plan', 105, 468);
+  await clickPlan(page, 'live-plan', 400, 120);
   await page.getByLabel('Question text').fill('Is this window drafty in winter?');
   await page.getByRole('button', { name: 'Save question' }).click();
   await page.getByRole('button', { name: /tour ends/ }).click();
@@ -119,14 +125,14 @@ async function controlsReachable(page) {
   await page.reload();
   await page.waitForFunction(() => document.querySelector('video')?.readyState >= 1);
   let s = await state(page);
-  check('saved session keeps its answer and follow-up after the update', s.questions['q-seed-window'].status === 'answered' && s.questions['q-seed-window'].followUps.length === 1);
+  check('saved session keeps its answer and follow-up after the update', s.questions['q-seed-windows'].status === 'answered' && s.questions['q-seed-windows'].followUps.length === 1);
   await page.goto(BASE + '/messages');
   check('saved session shows Justin without a reset', (await page.getByTestId('renter').textContent()).includes('Justin') && !(await page.textContent('body')).includes('Maya'));
 
   // ── 2. answer one question, end early, refresh, reopen ──────────────────
   await fresh(page);
   await page.getByRole('button', { name: 'Plan your tour' }).click();
-  await addPlanQuestion(page, 597, 365, 'Can you check the water pressure?');
+  await addPlanQuestion(page, 599, 366, 'Can you check the water pressure?');
   await page.getByTestId('send-plan').click();
   await goLive(page);
   await page.getByTestId('live-req-1').click();
@@ -138,40 +144,40 @@ async function controlsReachable(page) {
   await page.reload();
   s = await state(page);
   const endedAt = s.tours[A].endedAt;
-  check('remaining questions stay unanswered after ending early', ['q-seed-outlets'].every((id) => s.questions[id].status === 'not_answered') && Object.values(s.questions).filter((q) => q.tourId === A && q.status === 'answered').length === 1);
+  check('remaining questions stay unanswered after ending early', ['q-seed-microwave'].every((id) => s.questions[id].status === 'not_answered') && Object.values(s.questions).filter((q) => q.tourId === A && q.status === 'answered').length === 1);
   check('no guide observation or simulated answers were added', Object.values(s.observations).filter((o) => o.tourId === A).length === 0);
   await page.getByTestId('ended-req-1').click();
-  await page.waitForURL('**/moment/q/q-seed-window');
+  await page.waitForURL('**/moment/q/q-seed-windows');
   await waitVideo(page);
   await page.waitForTimeout(300);
   check('“Tour ended early” label stays on the review', (await page.getByTestId('ended-early-chip').count()) === 1);
-  check('answer opens after refresh', /Faces northeast/.test(await page.getByTestId('moment-panel').textContent()));
-  check('recording opens at the answer moment', Math.abs((await videoTime(page)) - 65) < 0.5);
+  check('answer opens after refresh', /floor to ceiling/.test(await page.getByTestId('moment-panel').textContent()));
+  check('recording opens at the answer moment (0:20.5)', Math.abs((await videoTime(page)) - 20.5) < 0.3);
   await page.getByTestId('evidence-photo').click();
   check('answer photo opens', (await page.getByRole('dialog').locator('img').count()) === 1);
   await page.keyboard.press('Escape');
   check('seek bar ends at the saved end time', Number(await page.locator('.scrub').getAttribute('max')) === endedAt);
   await page.locator('.scrub').fill(String(endedAt));
-  await page.evaluate(() => (document.querySelector('video').currentTime = 149)); // force a jump past the end
+  await page.evaluate(() => (document.querySelector('video').currentTime = 34)); // force a jump past the end
   await page.waitForTimeout(600);
   let t = await videoTime(page);
   check('seeking cannot pass the saved end time', t <= endedAt, `t=${t.toFixed(2)} end=${endedAt}`);
-  check('timeline shows only rooms recorded before the end', (await page.locator('.timeline .seg').allTextContents()).join(',') === 'Entry,Living room,Bedroom');
-  check('player length is the recorded part only', (await page.getByTestId('recorded-time').textContent()).endsWith(`/ 01:${String(endedAt - 60).padStart(2, '0')}`), await page.getByTestId('recorded-time').textContent());
+  check('timeline shows only rooms recorded before the end', (await page.locator('.timeline .seg').allTextContents()).join(',') === 'Building hallway,Kitchen,Dining area,Living room,Laundry closet,Living room,Kitchen,Living room', (await page.locator('.timeline .seg').allTextContents()).join(','));
+  check('player length is the recorded part only', (await page.getByTestId('recorded-time').textContent()).endsWith(`/ 00:${String(Math.floor(endedAt)).padStart(2, '0')}`), await page.getByTestId('recorded-time').textContent());
   await page.evaluate((e) => (document.querySelector('video').currentTime = e - 1.5), endedAt);
   await page.getByTestId('play-toggle').click();
   await page.waitForTimeout(3000);
   t = await videoTime(page);
   check('playback stops at the saved end time', t <= endedAt + 0.3 && (await page.evaluate(() => document.querySelector('video').paused)), `t=${t.toFixed(2)}`);
-  await page.goto(BASE + `/tours/${A}/moment/q/q-seed-outlets`);
+  await page.goto(BASE + `/tours/${A}/moment/q/q-seed-microwave`);
   await waitVideo(page);
   check('question with no recorded moment says so', /No recorded moment for this question/.test(await page.textContent('main')) && (await videoTime(page)) === 0);
-  await page.goto(BASE + `/tours/${A}/room/kitchen`);
-  check('room view never shows footage after the end', /never shows the Kitchen before you ended the tour/.test(await page.getByTestId('room-panel').textContent()));
+  await page.goto(BASE + `/tours/${A}/room/bedroom`);
+  check('room view never shows footage after the end', /never shows the Bedroom before you ended the tour/.test(await page.getByTestId('room-panel').textContent()));
   await page.goto(BASE + `/tours/${A}/ended`);
   await page.getByTestId('request-followup-2').click();
   s = await state(page);
-  check('follow-up can be requested on an unanswered question after ending early', s.questions['q-seed-outlets'].followUps.length === 1 && s.questions['q-seed-outlets'].status === 'not_answered' && (await page.getByTestId('followup-sent').count()) === 1);
+  check('follow-up can be requested on an unanswered question after ending early', s.questions['q-seed-microwave'].followUps.length === 1 && s.questions['q-seed-microwave'].status === 'not_answered' && (await page.getByTestId('followup-sent').count()) === 1);
   await page.getByRole('button', { name: /^Request 3:/ }).click();
   await page.waitForURL('**/moment/q/**');
   check('plan pin opens its detail on an early-ended tour', /water pressure/.test(await page.getByTestId('moment-panel').textContent()));
@@ -183,19 +189,19 @@ async function controlsReachable(page) {
   await page.getByTestId('pick-tour-chestnut').click();
   await page.getByTestId('compare-go').click();
   await page.waitForURL('**/compare/view');
-  await page.getByTestId('row-water').getByRole('link', { name: 'View moment 02:00' }).click();
+  await page.getByTestId('row-water').getByRole('link', { name: 'View moment 00:09' }).click();
   await page.waitForURL('**/moment/q/**?from=compare');
   await waitVideo(page);
   await page.waitForTimeout(300);
-  check('kitchen “couldn’t verify” moment opens from comparison', Math.abs((await videoTime(page)) - 120) < 0.5 && /Couldn’t verify/.test(await page.getByTestId('moment-panel').textContent()));
+  check('kitchen “couldn’t verify” moment opens from comparison', Math.abs((await videoTime(page)) - 9.5) < 0.3 && /Couldn’t verify/.test(await page.getByTestId('moment-panel').textContent()));
   await page.getByRole('button', { name: 'Back to comparison' }).first().click();
   await page.waitForURL('**/compare/view');
   check('back returns to the same two tours', /4205 Chestnut St/.test(await page.getByTestId('compare-table').textContent()));
-  await page.getByTestId('row-unanswered').getByRole('link', { name: 'View moment 00:30' }).click();
+  await page.getByTestId('row-unanswered').getByRole('link', { name: /View moment 00:1[34]/ }).click();
   await page.waitForURL('**/moment/q/**?from=compare');
   await waitVideo(page);
   await page.waitForTimeout(300);
-  check('saved live-question moment opens from comparison', Math.abs((await videoTime(page)) - 30) < 0.5 && /drafty/.test(await page.getByTestId('moment-panel').textContent()));
+  check('saved live-question moment opens from comparison', (await videoTime(page)) >= 13 && (await videoTime(page)) < 14.6 && /drafty/.test(await page.getByTestId('moment-panel').textContent()));
   await page.getByRole('button', { name: 'Back to comparison' }).first().click();
   await page.waitForURL('**/compare/view');
   await page.getByTestId('row-water').getByRole('link', { name: 'View still' }).waitFor({ timeout: 3000 }).catch(() => {});
@@ -231,21 +237,21 @@ async function controlsReachable(page) {
 
   // ── 6. stale floor plan warnings ─────────────────────────────────────────
   const hint = () => page.getByTestId('live-plan-hint').count();
-  await seekLive(page, 30);
+  await seekLive(page, 13);
   await clickVideo(page, 0.3, 0.4);
   await page.getByTestId('save-as-question').click();
   await clickPlan(page, 'live-plan', 5, 5);
   check('invalid plan click warns', (await hint()) === 1 && /outside the apartment/.test(await page.getByTestId('live-plan-hint').textContent()));
-  await clickPlan(page, 'live-plan', 200, 350);
+  await clickPlan(page, 'live-plan', 400, 120);
   check('warning clears when a valid spot is chosen', (await hint()) === 0);
   await clickPlan(page, 'live-plan', 5, 5);
   await page.getByLabel('Question text').fill('Does the radiator work?');
-  await clickPlan(page, 'live-plan', 200, 350);
+  await clickPlan(page, 'live-plan', 400, 120);
   await clickPlan(page, 'live-plan', 5, 5);
   check('a new invalid click warns again', (await hint()) === 1);
   await page.getByRole('button', { name: 'Save question' }).click();
   check('warning clears when the question is saved', (await hint()) === 0);
-  await clickVideo(page, 0.6, 0.4);
+  await clickVideo(page, 0.6, 0.75); // below the new sticky note, which now covers much of the narrower picture
   await page.getByTestId('save-as-question').click();
   await clickPlan(page, 'live-plan', 5, 5);
   await page.getByRole('button', { name: 'Cancel' }).click();
@@ -265,7 +271,7 @@ async function controlsReachable(page) {
   await page.getByTestId('compare-tours').click();
   await page.getByTestId('pick-tour-baltimore-1').click();
   await page.getByTestId('pick-tour-chestnut').click();
-  const routes = ['/', `/tours/${A}/review`, `/tours/${A}/room/kitchen`, `/tours/${A}/moment/q/q-seed-window`, '/compare', '/compare/view', '/messages', '/hello-styles'];
+  const routes = ['/', `/tours/${A}/review`, `/tours/${A}/room/kitchen`, `/tours/${A}/moment/q/q-seed-windows`, '/compare', '/compare/view', '/messages', '/hello-styles'];
   for (const size of [{ width: 1280, height: 800 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(size);
     const blocked = [];

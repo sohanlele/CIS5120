@@ -13,7 +13,11 @@
     "media:standin": "bash scripts/make-standin-video.sh",
     "build:static": "VITE_ROUTER=hash vite build --base ./ --outDir dist-static",
     "test:regressions": "node e2e/regression-checks.cjs",
-    "test:navigation": "node e2e/navigation-checks.cjs"
+    "test:navigation": "node e2e/navigation-checks.cjs",
+    "test:walkthrough": "node e2e/walkthrough-checks.cjs",
+    "test:e2e": "node e2e/run-all.cjs",
+    "browsers:install": "playwright install chromium",
+    "media:walkthrough": "bash scripts/prepare-walkthrough.sh"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
@@ -30,6 +34,7 @@
     "@vitejs/plugin-react": "^6.1.2",
     "jsdom": "^31.0.1",
     "oxlint": "^1.90.0",
+    "playwright": "1.63.0",
     "typescript": "~7.0.2",
     "vite": "^8.3.6",
     "vitest": "^3.2.7"
