@@ -122,8 +122,10 @@ export function LivePage() {
   };
 
   const endEarly = () => {
-    // keep sub-second precision: with a 34 s clip, rounding down could cut off an answer that just arrived
-    dispatch({ type: 'END_TOUR_EARLY', tourId: tour.id, tourTime: Math.round((videoRef.current?.currentTime ?? time) * 100) / 100 });
+    // tenths of a second (the seek bar's step), rounded up: with a 34 s clip, rounding down to whole
+    // seconds could cut off an answer that had just arrived
+    const t = videoRef.current?.currentTime ?? time;
+    dispatch({ type: 'END_TOUR_EARLY', tourId: tour.id, tourTime: Math.min(Math.ceil(t * 10) / 10, media.duration) });
     navigate(`/tours/${tour.id}/ended`);
   };
 
