@@ -5,17 +5,20 @@ A working React + TypeScript + Vite implementation of the Figma page **“hi-fi 
 tour, reviews the recording by room, and compares two finished tours. Everything runs in the browser; data is
 saved in `localStorage`.
 
-> The original implementation prompt is kept in [`docs/PROMPT.md`](docs/PROMPT.md).
+> The original implementation prompt is kept in [`docs/PROMPT.md`](docs/PROMPT.md); the follow-up fix list from
+> user testing is in [`docs/FIXES-PROMPT.md`](docs/FIXES-PROMPT.md). The renter in the sample data is **Justin**;
+> the guide is **Aisha**.
 
 ## Run it
 
 ```bash
 npm install
 npm run dev          # http://localhost:5173
-npm test             # Vitest – state transitions, derived counts, persistence (16 tests)
+npm test             # Vitest – state transitions, derived counts, persistence, regressions (27 tests)
 npm run build        # type-check + production build into dist/
 npm run preview      # serve the production build on http://localhost:4173
-npm run test:browser -- http://localhost:5173   # Playwright browser checks (needs a running app + Playwright/Chromium)
+npm run test:browser -- http://localhost:5173     # Playwright: main flow checks (needs a running app + Playwright/Chromium)
+npm run test:regressions -- http://localhost:5173 # Playwright: checks for the fixes in docs/FIXES-PROMPT.md
 ```
 
 Routes worth knowing:
@@ -73,18 +76,33 @@ docs/PROMPT.md     the original implementation prompt
   Follow-ups save only on Send, reject blanks, never change status or the request count, and persist.
   Chat shows the sample conversation, saves renter messages and derives the request summary from the data.
 - **Leaving / ending** – “Leave tour” → confirmation (Keep touring / End tour). Ending early marks only the
-  unresolved questions “Not answered”. “Simulate · tour ends” applies the remaining configured sample events
-  (never re-creating deleted questions or touching custom text) and opens the recorded review.
+  unresolved questions “Not answered” and adds nothing else (no simulated answers, no observation).
+  The “Tour ended early” summary keeps that progress; its pins and request rows open the same review screens
+  (answer, photo, recording, follow-ups), and unanswered questions keep “Request follow-up”. Its recording is
+  cut at the moment you left: playback, seeking and the room timeline stop there, and a question with nothing
+  recorded says “No recorded moment for this question” instead of jumping to other footage.
+  “Simulate · tour ends” applies the remaining configured sample events (never re-creating deleted questions
+  or touching custom text) and opens the recorded review.
 - **Recorded review** – generated from saved data: totals that add up, Needs attention (couldn’t verify +
   not answered, with reasons and a one-time “Request follow-up”), answered items, Aisha’s notes listed
   separately, room rows, clickable room areas and pins. Moment view has real play/pause, speed, scrub, room
   segments from the actual media; clicking a note, pin or moment evidence seeks to its stored timestamp.
+  Questions without a saved moment are labelled as such rather than jumping to the room's footage.
 - **Compare** – pick exactly two completed tours (Pine St stays disabled), side-by-side table for the six
   Figma categories, listing vs “Checked by Aisha”, explicit *Not asked / Not answered / Couldn’t verify +
   reason*, custom questions under “Unanswered questions”, “Follow-up sent · waiting for Aisha” wherever the
-  question appears, evidence links (recorded moment for the Baltimore tour, photos for Chestnut St) with
-  “Back to comparison”. No ranking.
-- **Persistence** – one state object in `localStorage` (`nearby-demo-state`), seeded only on first use.
+  question appears (only on questions that actually got one), evidence links with “Back to comparison”:
+  “View moment mm:ss” for anything with a saved moment in the Baltimore recording — answers, the kitchen
+  “couldn’t verify” moment, and live questions at the time they were asked — and “View photo” / “View still”
+  for Chestnut St, which has no video. Nothing gets a link if nothing was recorded. No ranking.
+- **Call controls** – “Audio” mutes and unmutes the tour video itself (it starts muted so the feed can autoplay).
+  The stand-in clip has no sound track, so unmuting is real but silent until footage with audio is added.
+  “Mic” is simulated (no call, no microphone access) and says so in its tooltip and accessible description.
+- **Persistence** – one state object in `localStorage` (`nearby-demo-state`), seeded only on first use. The
+  renter's name is never stored, so sessions saved under the old name show Justin without a reset; older saves
+  are filled in with any new fields on load.
+- **Demo strip** – the fixed “Demo controls” strip publishes its real height and every page pads its bottom by
+  it, so product controls always scroll fully above it (checked at 1280×800 and 1440×900).
 
 ## What is simulated
 
@@ -99,26 +117,43 @@ docs/PROMPT.md     the original implementation prompt
 
 ## Media — what is still missing
 
-The prototype ships with a **stand-in clip** (`public/media/video/tour-a-standin.mp4`, 2:30) assembled from
-the Figma stills by `scripts/make-standin-video.sh`. It is playable video so playback, seeking and the room
-mapping can be tested, but it is **not real tour footage** and does not satisfy the “real prerecorded tour”
-requirement. Needed from the team:
+**Working now:** the video player itself — play/pause, speed, scrubbing, room timeline, seeking to saved
+moments, clamping early-ended tours, mute/unmute. **Not done:** real footage. The clip in
+`public/media/video/tour-a-standin.mp4` (2:30) is assembled from the Figma stills by
+`scripts/make-standin-video.sh`, carries a burned-in “STAND-IN CLIP · not real tour footage” label, has no
+sound and never shows the bathroom. It does **not** satisfy the real-prerecorded-tour requirement.
 
-1. **One continuous walkthrough of the Baltimore Ave apartment (MP4/H.264, ≥1280×720, ideally 3–10 min)**
-   covering, in order: entry → living room (incl. the windows on the brick-wall side and a close-up of the lower
-   left corner of a window frame) → bedroom (window held for a few seconds with the view outside, then the wall
-   by the desk with both outlets in frame and a charger test) → bath → kitchen (sink/faucet; water off is fine
-   since the sample answer says it was off) → back to the living room.
-2. The **timestamps** of those moments, to replace `TOUR_A_VIDEO.shots` and `MOMENTS` in `src/data/media.ts`.
-   The Figma times (08:41, 16:12, 18:40, 24:05 in a 32:40 recording) don’t exist in the stand-in, so they are
-   currently remapped to 00:30 / 01:05 / 01:30 / 02:00 (2:30 total) — please confirm the real ones.
-3. *(Optional)* a clip for the Chestnut St water-pressure moment (“21:30 of 28:10” in Figma). Today that link
-   opens a still photo labelled as a still.
+What we need from the team:
+
+1. **Baltimore Ave walkthrough video** — one continuous MP4 (H.264, ≥1280×720, with sound), ideally 3–10 min,
+   filmed in this order: entry → living room (both windows on the brick-wall side, then a close-up of the
+   lower-left corner of a window frame) → bedroom (hold on the window for ~5 s with the street view, then the
+   wall by the desk with both outlets in frame and a charger plugged in) → bathroom (tub, toilet, sink) →
+   kitchen (sink and faucet, stove, fridge) → back to the living room.
+2. **The timestamps** in that video for: each room entry/exit, the bedroom window, the outlets, the kitchen
+   sink, and the window-frame crack.
+3. *(Optional)* **Chestnut St** footage of the water-pressure check, if you want “View moment” there instead
+   of “View still”.
+
+Where it goes (all in one file, `src/data/media.ts`):
+
+| Field | What to set |
+| --- | --- |
+| `TOUR_A_VIDEO.src` | the new file, e.g. `${base}media/video/tour-a.mp4` (put the file in `public/media/video/`) |
+| `TOUR_A_VIDEO.duration` | the video's real length in seconds (the player warns if it doesn't match the file) |
+| `TOUR_A_VIDEO.standIn` / `standInNote` | set `standIn: false` and remove the note once it's real footage |
+| `TOUR_A_VIDEO.shots` | one entry per continuous shot: `start`, `end`, `roomId`, `label`, `poster` — room segments, the live “Aisha is in” chip and the review timeline all come from this |
+| `MOMENTS.window / outlets / kitchen / windowCrack` | `time` (seconds) and `video` (x/y from 0–1 on the picture) of each moment; `checkFrom` is where the camera reaches that spot |
+
+Use the real video's times. The Figma times (08:41, 16:12, 18:40, 24:05 of 32:40) are only placeholders and
+should not be kept unless they exist in the footage; the stand-in currently uses 00:30 / 01:05 / 01:30 / 02:00
+of 2:30. For a Chestnut St clip, give the sample tour a `mediaId` and a `TourVideo` entry the same way (its
+evidence currently opens stills, labelled “View still” / “View photo”).
 
 Other asset notes: the Figma screenshot export only gives the photos at 480 px wide, so they are soft when
 enlarged; the window-frame crack photo is a crop of the living-room photo (as in Figma). There is no bathroom
-or entry-hall photo in the design, so the stand-in clip uses the building exterior for “Entry” and never shows
-the bath.
+or entry-hall photo in the design, so the stand-in uses the building exterior for “Entry” and never shows the
+bath.
 
 ## Decisions / conflicts to confirm (flagged, not silently changed)
 
@@ -145,22 +180,30 @@ the bath.
 | Tour video & playback (live vs recorded, pause/seek, prerecorded simulation) | Live: `/tours/:id/live` (LIVE chip, demo disclosure, real `<video>`). Recorded: moment view with play/pause, speed, scrub, room timeline |
 | Floor plan & sticky notes (pin to spots, point at video → sticky, keep room/location/timestamp, survives resize) | Plan editor; live “Look here” → “Save as question”; data in `Question.plan / roomId / spotLabel / video`; normalized coordinates (resize checks pass) |
 | Requests & answers (to check → checking → answered / couldn’t verify, evidence, follow-up, simulated guide matching question/location) | Live request panel + PROTOTYPE chips; `SAMPLE_GUIDE_EVENTS` keyed to specific questions; evidence thumbnails; follow-up threads |
-| Reviewing a tour (end, refresh, reopen, note → recording, unanswered flagged) | Leave/End, `/tours/:id/ended`, `/tours/:id/review` (Needs attention, room rows), pins/notes → moment view seeks |
-| Comparing apartments (two tours, light/outlets/water, evidence, missing info) | `/compare` → `/compare/view` → evidence/moment → Back to comparison |
+| Reviewing a tour (end, refresh, reopen, note → recording, unanswered flagged) | Leave/End → `/tours/:id/ended` (pins and rows open answers, photos and the recording up to the end time; follow-ups on unanswered questions); finished tours: `/tours/:id/review` (Needs attention, room rows), pins/notes → moment view seeks |
+| Comparing apartments (two tours, light/outlets/water, evidence, missing info) | `/compare` → `/compare/view` → moment (answers, couldn’t-verify and live-question moments) or photo/still → Back to comparison |
 
 ## Tests (what was run)
 
-- `npm test` → 16/16 Vitest tests (seed, room derivation, outside clicks, pin numbering after deletion, undo,
-  exact-text sample matching, no-plan, focus vs checking, custom questions stay pending, observation counts,
-  end early, finish-tour without recreating deletions, follow-up dedupe, comparison labels, persistence/reset).
-- `npm run test:browser` → 90/90 Playwright checks in Chromium against the running dev server (full list in
-  `e2e/browser-checks.cjs`), covering the prompt’s checklist plus long text, empty input, double clicks,
-  deleted-question URLs, back/forward, resize, and a simulated missing video file.
+- `npm test` → 27/27 Vitest tests: the original 16 (seed, room derivation, outside clicks, pin numbering after
+  deletion, undo, exact-text sample matching, no-plan, focus vs checking, custom questions stay pending,
+  observation counts, end early, finish-tour without recreating deletions, follow-up dedupe, comparison labels,
+  persistence/reset) plus 11 regressions in `src/state/regressions.test.ts` (Justin, migrating an older save
+  with notes/answers/follow-ups, early-end progress, recording clamp, no invented moments, unresolved-question
+  moment links, “View still”, follow-up labels per question, counts ignoring follow-ups and observations).
+- `npm run test:browser` → 90/90 checks of the main flow (`e2e/browser-checks.cjs`).
+- `npm run test:regressions` → 45/45 checks of the fixes (`e2e/regression-checks.cjs`): Justin in the header,
+  chat and a saved session; answer → end early → refresh → reopen answer, photo and recording; clamped seeking
+  and playback; “No recorded moment”; follow-ups after ending early; kitchen and live-question moments from the
+  comparison and back; one follow-up showing on one question only; Audio vs. the real `muted` state; stale
+  plan warnings clearing on valid spot / save / cancel / dismiss; every control on 10 screens reachable above
+  the demo strip at 1280×800 and 1440×900; `/hello-world` and `/hello-styles`.
+- Both browser suites were run against the dev server and against the production build (`npm run preview`).
 
 ## AI code attribution
 
 This codebase was written by **Claude (Anthropic), via Claude Code**, from the group’s Figma design and the
-prompt in `docs/PROMPT.md`. Design tokens, icon paths, floor plan geometry, copy and photos were extracted from
+prompts in `docs/PROMPT.md` and `docs/FIXES-PROMPT.md`. Design tokens, icon paths, floor plan geometry, copy and photos were extracted from
 the Figma file with read-only Figma MCP calls; the Figma file was not modified. The stand-in video was generated
 with ffmpeg from those photos. The group owns all product and design decisions; review the code before
 submitting it as part of the assignment.
