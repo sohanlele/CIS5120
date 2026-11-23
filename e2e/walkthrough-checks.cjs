@@ -206,6 +206,8 @@ async function noOverflow(page) {
   await page.goto(BASE + '/tours/tour-chestnut/review');
   await page.getByTestId('no-recording').waitFor();
   check('Chestnut review is labelled sample and has no recording or Save to shortlist', (await page.getByTestId('sample-tour-chip').count()) === 1 && (await page.getByTestId('shortlist').count()) === 0);
+  const head = await text(page.locator('h1'));
+  check('Chestnut is never called a recorded tour', /Tour summary/.test(head) && !/Recorded/.test(head) && /Toured Thu, Nov 12/.test(await text(page.locator('main'))));
 
   // ── a tour saved before the walkthrough keeps its own recording ─────────
   await page.evaluate((k) => {

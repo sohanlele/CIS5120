@@ -160,7 +160,8 @@ docs/              the prompts this was built from (PROMPT, FIXES-PROMPT, NAVIGA
   recorded in. Every new tour uses `tour-a-walkthrough-v2`. Nothing is reset when an older save loads.
 - **Sample tours** – Chestnut St (completed) and Pine St (requested) are prebuilt and labelled “Sample tour”
   in My tours, the comparison and their own pages. They have no listing, floor plan, recording or booking:
-  Chestnut's review shows its photos and stills, Pine's request page is read-only.
+  Chestnut's page is a “Tour summary” (not “Recorded tour”) showing its photos and stills; Pine's
+  request page is read-only.
 - **Demo strip** – the fixed “Demo controls” strip publishes its real height and every page pads its bottom by
   it, so product controls always scroll fully above it (checked at 1280×800 and 1440×900).
 
@@ -282,14 +283,14 @@ so `npm run browsers:install` had nothing to download.)
   warnings; every control reachable above the demo strip at 1280×800 and 1440×900.
 - `npm run test:navigation` → 41/41 (`e2e/navigation-checks.cjs`): every schedule through the whole flow,
   two tours kept apart through refresh, Shortlist, comparison selection, layouts at 1280 and 1440.
-- `npm run test:walkthrough` → 43/43 (`e2e/walkthrough-checks.cjs`): listing frames and fictional-info label,
+- `npm run test:walkthrough` → 44/44 (`e2e/walkthrough-checks.cjs`): listing frames and fictional-info label,
   removed dead links, approximate-layout labels with no measurements/compass/bathroom, the cropped 608×720
   file at 34.52 s with `object-fit: contain`, no stand-in wording, Audio's “no audio track” description, the
   pointer staying on the same picture spot across resizes, each seeded answer with its frame and timestamp,
   water pressure “couldn't verify” with the exact reason, no answer for similar wording, the washer/dryer
   observation, sticky notes after the feed ends, the recorded timeline and answer note position, picture
-  proportions and no overflow at 1280×800 and 1440×900, sample-tour labels, Chestnut stills not claiming a
-  recorded moment, and a version-1 save in the
+  proportions and no overflow at 1280×800 and 1440×900, sample-tour labels, Chestnut never being called a
+  recorded tour and its stills not claiming a recorded moment, and a version-1 save in the
   browser still playing the stand-in clip at 1:05 with its old plan while new tours use the walkthrough.
 
 ## AI code attribution

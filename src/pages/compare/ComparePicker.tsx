@@ -12,7 +12,7 @@ import { compareBackLink } from './backLink';
 
 function describe(tour: Tour) {
   const apt = APARTMENTS[tour.apartmentId as ApartmentId];
-  if (tour.stage === 'completed') return `Recorded tour · ${tourSlot(tour).date} · with ${GUIDE.name} · ${apt.rentShort}`;
+  if (tour.stage === 'completed') return `${tour.mediaId ? 'Recorded tour' : 'Sample tour · photos only'} · ${tourSlot(tour).date} · with ${GUIDE.name} · ${apt.rentShort}`;
   if (tour.stage === 'ended_early') return 'Tour ended early · can’t be compared';
   return 'Tour not done yet · can’t be compared';
 }

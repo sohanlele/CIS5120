@@ -163,6 +163,7 @@ export function requestSummary(state: DemoState, tourId: string) {
 
 /** The tour's own schedule — the single source for every date and clock time shown for it. */
 export const tourSlot = (t: Tour) => slotById(t.slotId);
-export const recordedLabel = (t: Tour) => `Recorded ${tourSlot(t).date}`;
+/** "Recorded …" only for tours that have a recording; the photo-only sample tour was just toured. */
+export const recordedLabel = (t: Tour) => `${t.mediaId ? 'Recorded' : 'Toured'} ${tourSlot(t).date}`;
 export const toursFor = (s: DemoState, apartmentId: string) =>
   s.tourOrder.map((id) => s.tours[id]).filter((t) => t && t.apartmentId === apartmentId);

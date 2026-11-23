@@ -27,15 +27,17 @@ export function ReviewHeader({ tour, back }: { tour: Tour; back: ReactNode }) {
       {back}
       <div className="grow">
         <h1 className="t-h1 wrap row">
-          <span className="chip recorded">
-            <Icon name="play" size={11} /> Recorded
-          </span>
+          {media && (
+            <span className="chip recorded">
+              <Icon name="play" size={11} /> Recorded
+            </span>
+          )}
           {endedEarly && (
             <span className="chip checking" data-testid="ended-early-chip">
               <Icon name="alert" size={13} /> Tour ended early
             </span>
           )}
-          Recorded tour · {apt.shortTitle}
+          {media ? 'Recorded tour' : 'Tour summary'} · {apt.shortTitle}
           {tour.isSample && <SampleTourChip />}
           {isLegacyTour(tour) && <StandInTourChip />}
         </h1>
