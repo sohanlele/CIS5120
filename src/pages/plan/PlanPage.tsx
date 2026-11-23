@@ -66,6 +66,7 @@ export function PlanPage() {
   const select = (q: Question) => {
     if (sent) return;
     setDraft(null);
+    setHint(null);
     setSelectedId(q.id);
   };
 

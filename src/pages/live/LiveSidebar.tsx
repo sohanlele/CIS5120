@@ -72,7 +72,7 @@ export function LiveSidebar({ tour, questions, observations, currentRoom, active
           ]}
         />
         {hint && (
-          <p className="t-caption muted" role="status">
+          <p className="t-caption muted" role="status" data-testid="live-plan-hint">
             {hint}
           </p>
         )}

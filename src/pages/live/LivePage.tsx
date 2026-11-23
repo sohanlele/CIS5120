@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { GUIDE } from '../../data/sampleData';
 import { locateOnPlan } from '../../data/floorPlan';
@@ -62,6 +62,7 @@ export function LivePage() {
   };
 
   const dismissPointer = () => {
+    setPlanHint(null);
     setPointer(null);
     setSpot(null);
     setPanel({ kind: 'direct' });
@@ -84,6 +85,7 @@ export function LivePage() {
 
   // Selecting an open request asks Aisha to focus on it; it doesn't mark it checked.
   const openQuestion = (q: Question) => {
+    setPlanHint(null);
     setPointer(null);
     setSpot(null);
     if ((q.status === 'to_check' || q.status === 'checking') && tour.focusQuestionId !== q.id) focusOn(q);
@@ -95,6 +97,7 @@ export function LivePage() {
   const saveQuestion = (text: string) => {
     if (!pointer || !spot) return;
     dispatch({ type: 'ADD_QUESTION', tourId: tour.id, text, plan: spot, source: 'live', video: pointer });
+    setPlanHint(null);
     setPanel({ kind: 'saved', pinNumber: tour.nextPinNumber });
     setPointer(null);
     setSpot(null);
@@ -129,9 +132,13 @@ export function LivePage() {
             composer={{ open: composing, location: spotLocation, nextPin: tour.nextPinNumber }}
             onVideoClick={pointAt}
             onDismissPointer={dismissPointer}
-            onStartCompose={() => setPanel({ kind: 'compose' })}
+            onStartCompose={() => {
+              setPlanHint(null);
+              setPanel({ kind: 'compose' });
+            }}
             onSaveQuestion={saveQuestion}
             onCancelCompose={() => {
+              setPlanHint(null);
               setSpot(null);
               setPanel({ kind: 'pointer', roomId: currentRoom });
             }}
@@ -140,7 +147,7 @@ export function LivePage() {
           />
 
           <div className="card tight row gap12">
-            <MicAndAudio />
+            <CallControls videoRef={videoRef} />
             <span className="t-caption muted grow center">Click the video to point · select a pin to ask {GUIDE.firstName} to focus there</span>
             <button type="button" className="btn secondary sm pill" onClick={() => navigate('/messages')}>
               <Icon name="message" size={14} /> Chat
@@ -205,17 +212,49 @@ export function LivePage() {
   );
 }
 
-/** Call controls from the Figma frame. There's no real call, so they only toggle their label. */
-function MicAndAudio() {
-  const [mic, setMic] = useState(true);
-  const [audio, setAudio] = useState(true);
+/**
+ * Call controls from the Figma frame. Audio really mutes/unmutes the tour video (the feed starts
+ * muted so it can autoplay). The mic is simulated: there is no call, so no microphone is ever requested.
+ */
+function CallControls({ videoRef }: { videoRef: React.RefObject<HTMLVideoElement | null> }) {
+  const [micOn, setMicOn] = useState(true);
+  const [muted, setMuted] = useState(true);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const sync = () => setMuted(v.muted);
+    sync();
+    v.addEventListener('volumechange', sync);
+    return () => v.removeEventListener('volumechange', sync);
+  }, [videoRef]);
+
+  const toggleAudio = () => {
+    const v = videoRef.current;
+    if (v) v.muted = !v.muted;
+  };
+
   return (
     <>
-      <button type="button" className="btn soft sm pill" aria-pressed={mic} onClick={() => setMic(!mic)}>
-        <Icon name="volume" size={14} /> {mic ? 'Mic on' : 'Mic off'}
+      <button
+        type="button"
+        className="btn soft sm pill"
+        aria-pressed={micOn}
+        title="Simulated for this prototype — no microphone is used"
+        aria-description="Simulated: this prototype has no real call, so your microphone is never used."
+        onClick={() => setMicOn(!micOn)}
+      >
+        <Icon name="volume" size={14} /> {micOn ? 'Mic on' : 'Mic off'}
       </button>
-      <button type="button" className="btn soft sm pill" aria-pressed={audio} onClick={() => setAudio(!audio)}>
-        <Icon name="volume" size={14} /> {audio ? 'Audio' : 'Audio off'}
+      <button
+        type="button"
+        className="btn soft sm pill"
+        aria-pressed={!muted}
+        title={muted ? 'Turn on the tour video’s sound' : 'Mute the tour video'}
+        onClick={toggleAudio}
+        data-testid="audio-toggle"
+      >
+        <Icon name="volume" size={14} /> {muted ? 'Audio off' : 'Audio on'}
       </button>
     </>
   );
