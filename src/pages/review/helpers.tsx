@@ -1,7 +1,5 @@
 import { GUIDE } from '../../data/sampleData';
-import { nextTimeInRoom, type TourVideo } from '../../data/media';
 import type { RoomSummary } from '../../state/selectors';
-import type { Question } from '../../state/types';
 import type { RoomHighlight } from '../../components/FloorPlan';
 import { Icon } from '../../components/Icon';
 
@@ -36,15 +34,4 @@ export function roomHighlights(rooms: RoomSummary[]): RoomHighlight[] {
       ),
     };
   });
-}
-
-/**
- * Where a question shows up in the recording: the guide's answer / couldn't-verify moment,
- * the moment it was asked live, or else when the camera first enters its room.
- */
-export function questionMoment(q: Question, media: TourVideo): { time: number; exact: boolean } | null {
-  const exact = q.answer?.moment ?? q.guideMoment ?? q.video;
-  if (exact) return { time: exact.time, exact: true };
-  const roomTime = nextTimeInRoom(media, q.roomId, 0);
-  return roomTime == null ? null : { time: roomTime, exact: false };
 }

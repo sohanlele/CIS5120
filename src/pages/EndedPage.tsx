@@ -13,6 +13,7 @@ import { Redirect } from '../components/Redirect';
 import { ShortlistButton } from '../components/ShortlistButton';
 import { SourceChip, StatusChip } from '../components/StatusChip';
 import { TopNav } from '../components/TopNav';
+import { RequestFollowUpButton } from './review/shared';
 import { NotFound } from './NotFound';
 
 /** Figma E1 — summary after the renter leaves the live tour early. */
@@ -28,6 +29,8 @@ export function EndedPage() {
   const questions = questionsForTour(state, tour.id);
   const observations = observationsForTour(state, tour.id);
   const counts = countQuestions(questions);
+
+  const openQuestion = (questionId: string) => navigate(`/tours/${tour.id}/moment/q/${questionId}`);
 
   const planAnother = () => {
     dispatch({ type: 'NEW_TOUR', apartmentId: apt.id });
@@ -55,8 +58,21 @@ export function EndedPage() {
           <section className="card pad">
             <h2 className="t-h3 section-title">Your plan when the tour ended</h2>
             <FloorPlan
-              pins={questions.map((q) => ({ id: q.id, n: q.pinNumber, plan: q.plan, status: q.status, label: `Request ${q.pinNumber}` }))}
-              observations={observations.map((o) => ({ id: o.id, plan: o.plan, label: `Added by ${GUIDE.firstName}: ${o.title}` }))}
+              onRoomClick={(roomId) => navigate(`/tours/${tour.id}/room/${roomId}`)}
+              pins={questions.map((q) => ({
+                id: q.id,
+                n: q.pinNumber,
+                plan: q.plan,
+                status: q.status,
+                label: `Request ${q.pinNumber}: ${q.text}`,
+                onClick: () => openQuestion(q.id),
+              }))}
+              observations={observations.map((o) => ({
+                id: o.id,
+                plan: o.plan,
+                label: `Added by ${GUIDE.firstName}: ${o.title}`,
+                onClick: () => navigate(`/tours/${tour.id}/moment/o/${o.id}`),
+              }))}
             />
           </section>
 
@@ -71,29 +87,36 @@ export function EndedPage() {
                 : `${counts.answered} answered · ${counts.couldntVerify} couldn’t verify · ${counts.notAnswered} not answered. Requests stay on your plan. Book another tour to check the rest.`}
             </p>
             {questions.map((q) => (
-              <div key={q.id} className="req">
-                <PinBadge n={q.pinNumber} status={q.status} inline />
-                <div className="grow">
-                  <div className="t-caption muted">
-                    {locationLabel(q.roomId, q.spotLabel)}
-                    {q.source === 'live' && ' · asked live'}
+              <div key={q.id} className="col gap4">
+                <button type="button" className="req" onClick={() => openQuestion(q.id)} data-testid={`ended-req-${q.pinNumber}`}>
+                  <PinBadge n={q.pinNumber} status={q.status} inline />
+                  <span className="grow">
+                    <span className="t-caption muted block">
+                      {locationLabel(q.roomId, q.spotLabel)}
+                      {q.source === 'live' && ' · asked live'}
+                    </span>
+                    <span className="t-body wrap block">{q.text}</span>
+                    {q.answer && <span className="t-caption teal block">{q.answer.shortText}</span>}
+                    {q.status === 'couldnt_verify' && <span className="t-caption rose block">{q.reason}</span>}
+                  </span>
+                  <StatusChip status={q.status} />
+                </button>
+                {(q.status === 'not_answered' || q.status === 'couldnt_verify') && (
+                  <div className="attention-detail">
+                    <RequestFollowUpButton question={q} />
                   </div>
-                  <div className="t-body wrap">{q.text}</div>
-                  {q.answer && <div className="t-caption teal">{q.answer.shortText}</div>}
-                  {q.status === 'couldnt_verify' && <div className="t-caption rose">{q.reason}</div>}
-                </div>
-                <StatusChip status={q.status} />
+                )}
               </div>
             ))}
             {observations.map((o) => (
-              <div key={o.id} className="req">
+              <button key={o.id} type="button" className="req" onClick={() => navigate(`/tours/${tour.id}/moment/o/${o.id}`)}>
                 <ObservationMarker />
-                <div className="grow">
-                  <div className="t-caption muted">{locationLabel(o.roomId, o.spotLabel)}</div>
-                  <div className="t-body">{o.title}</div>
-                </div>
+                <span className="grow">
+                  <span className="t-caption muted block">{locationLabel(o.roomId, o.spotLabel)}</span>
+                  <span className="t-body">{o.title}</span>
+                </span>
                 <SourceChip kind="guide" />
-              </div>
+              </button>
             ))}
             <div className="row" style={{ marginTop: 8 }}>
               <button type="button" className="btn primary" onClick={planAnother}>

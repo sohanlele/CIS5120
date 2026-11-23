@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { roomName } from '../../data/floorPlan';
-import { VIDEOS, roomSegments, shotAt } from '../../data/media';
+import { shotAt } from '../../data/media';
 import { formatTime } from '../../lib/time';
 import { useStore } from '../../state/useStore';
 import { observationsForTour, questionsForTour } from '../../state/selectors';
+import { isReviewable, observationMoment, questionMoment, recordedSegments, recordingEnd, tourMedia } from '../../state/recording';
 import type { Evidence } from '../../state/types';
 import { DemoBar } from '../../components/DemoControls';
 import { FloorPlan } from '../../components/FloorPlan';
@@ -13,7 +14,6 @@ import { Lightbox } from '../../components/Lightbox';
 import { Redirect } from '../../components/Redirect';
 import { BackLink, TopNav } from '../../components/TopNav';
 import { NotFound } from '../NotFound';
-import { questionMoment } from './helpers';
 import { ReviewHeader, ReviewObservationCard, ReviewQuestionCard } from './shared';
 
 type Clip = { key: string; label: string; time: number; to: string };
@@ -26,23 +26,26 @@ export function RoomPage() {
   const [openEvidence, setOpenEvidence] = useState<Evidence | null>(null);
   const tour = state.tours[tourId];
   if (!tour) return <NotFound />;
-  if (tour.stage !== 'completed' || !tour.mediaId) return <Redirect to="/my-tour" />;
+  const media = tourMedia(tour);
+  if (!isReviewable(tour) || !media) return <Redirect to="/my-tour" />;
 
-  const media = VIDEOS[tour.mediaId];
+  const end = recordingEnd(tour, media);
+  const overview = tour.stage === 'ended_early' ? `/tours/${tour.id}/ended` : `/tours/${tour.id}/review`;
   const allQuestions = questionsForTour(state, tour.id);
   const allObservations = observationsForTour(state, tour.id);
   const questions = allQuestions.filter((q) => q.roomId === roomId);
   const observations = allObservations.filter((o) => o.roomId === roomId);
-  const filmed = roomSegments(media).filter((s) => s.roomId === roomId);
+  const filmed = recordedSegments(media, end).filter((s) => s.roomId === roomId);
   const questionLink = (id: string) => `/tours/${tour.id}/moment/q/${id}`;
   const observationLink = (id: string) => `/tours/${tour.id}/moment/o/${id}`;
 
   const clips: Clip[] = [];
   for (const q of questions) {
-    const m = questionMoment(q, media);
-    if (m?.exact) clips.push({ key: q.id, label: `${q.spotLabel ?? roomName(q.roomId)} · ${formatTime(m.time)}`, time: m.time, to: questionLink(q.id) });
+    const m = questionMoment(q, end);
+    if (m) clips.push({ key: q.id, label: `${q.spotLabel ?? roomName(q.roomId)} · ${formatTime(m.time)}`, time: m.time, to: questionLink(q.id) });
   }
   for (const o of observations) {
+    if (!observationMoment(o, end)) continue;
     clips.push({ key: o.id, label: `${o.spotLabel} · ${formatTime(o.video.time)}`, time: o.video.time, to: observationLink(o.id) });
   }
   clips.sort((a, b) => a.time - b.time);
@@ -51,7 +54,7 @@ export function RoomPage() {
     <>
       <TopNav active="tours" />
       <main className="page">
-        <ReviewHeader tour={tour} back={<BackLink to={`/tours/${tour.id}/review`}>All rooms</BackLink>} />
+        <ReviewHeader tour={tour} back={<BackLink to={overview}>{tour.stage === 'ended_early' ? 'Back to progress' : 'All rooms'}</BackLink>} />
 
         <div className="two-col review">
           <section className="card pad">
@@ -84,8 +87,8 @@ export function RoomPage() {
               ) : (
                 <p className="t-caption muted">
                   {filmed.length
-                    ? `The camera was in the ${roomName(roomId)} at ${filmed.map((s) => `${formatTime(s.start)}–${formatTime(s.end)}`).join(', ')}.`
-                    : `The recording never shows the ${roomName(roomId)}.`}
+                    ? `The recording shows the ${roomName(roomId)} at ${filmed.map((s) => `${formatTime(s.start)}–${formatTime(s.end)}`).join(', ')}.`
+                    : `The recording never shows the ${roomName(roomId)}${tour.stage === 'ended_early' ? ' before you ended the tour' : ''}.`}
                 </p>
               )}
               {questions.length === 0 && observations.length === 0 && <p className="t-caption muted">No saved questions or notes in this room.</p>}

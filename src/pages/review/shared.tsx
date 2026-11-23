@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { APARTMENTS, GUIDE, type ApartmentId } from '../../data/sampleData';
-import { locationLabel, roomName } from '../../data/floorPlan';
-import { VIDEOS } from '../../data/media';
+import { locationLabel } from '../../data/floorPlan';
 import { formatTime } from '../../lib/time';
 import { useStore } from '../../state/useStore';
 import { evidenceFor, hasRequestedFollowUp } from '../../state/selectors';
@@ -13,13 +12,14 @@ import { ObservationMarker } from '../../components/ObservationMarker';
 import { PinBadge } from '../../components/PinBadge';
 import { ShortlistButton } from '../../components/ShortlistButton';
 import { SourceChip, StatusChip } from '../../components/StatusChip';
-import { questionMoment } from './helpers';
+import { questionMoment, recordingEnd, tourMedia } from '../../state/recording';
 
 export function ReviewHeader({ tour, back }: { tour: Tour; back: ReactNode }) {
   const { state, dispatch } = useStore();
   const navigate = useNavigate();
   const apt = APARTMENTS[tour.apartmentId as ApartmentId];
-  const media = tour.mediaId ? VIDEOS[tour.mediaId] : undefined;
+  const media = tourMedia(tour);
+  const endedEarly = tour.stage === 'ended_early';
   return (
     <div className="page-head">
       {back}
@@ -28,10 +28,16 @@ export function ReviewHeader({ tour, back }: { tour: Tour; back: ReactNode }) {
           <span className="chip recorded">
             <Icon name="play" size={11} /> Recorded
           </span>
+          {endedEarly && (
+            <span className="chip checking" data-testid="ended-early-chip">
+              <Icon name="alert" size={13} /> Tour ended early
+            </span>
+          )}
           Recorded tour · {apt.shortTitle}
         </h1>
         <p className="t-body muted">
-          {tour.recordedLabel} · {media && formatTime(media.duration)} · with {GUIDE.name} · reviewed by room
+          {tour.recordedLabel} · {media && formatTime(recordingEnd(tour, media))}
+          {endedEarly ? ' recorded before you left' : ''} · with {GUIDE.name} · reviewed by room
         </p>
       </div>
       <button type="button" className="btn secondary" onClick={() => navigate('/compare')} data-testid="compare-tours">
@@ -76,9 +82,9 @@ type QuestionCardProps = {
 
 export function ReviewQuestionCard({ question: q, tour, detailed, onOpenEvidence, onJump, onSeek }: QuestionCardProps) {
   const { state, dispatch } = useStore();
-  const media = tour.mediaId ? VIDEOS[tour.mediaId] : undefined;
+  const media = tourMedia(tour);
   const evidence = q.answer ? evidenceFor(state, q.answer.evidenceIds) : [];
-  const moment = media ? questionMoment(q, media) : null;
+  const moment = media ? questionMoment(q, recordingEnd(tour, media)) : null;
 
   const openEvidence = (e: Evidence) => {
     if (e.kind === 'moment' && e.time != null && onSeek) onSeek(e.time);
@@ -136,8 +142,13 @@ export function ReviewQuestionCard({ question: q, tour, detailed, onOpenEvidence
       <div className="row wrap-items">
         {moment && onJump && (
           <button type="button" className="btn ghost sm" onClick={onJump}>
-            <Icon name="play" size={12} /> {moment.exact ? `Jump to ${formatTime(moment.time)}` : `Watch the ${roomName(q.roomId)} from ${formatTime(moment.time)}`}
+            <Icon name="play" size={12} /> Jump to {formatTime(moment.time)}
           </button>
+        )}
+        {!moment && media && (
+          <span className="t-caption muted" data-testid="no-moment">
+            No recorded moment for this question
+          </span>
         )}
         <RequestFollowUpButton question={q} />
       </div>

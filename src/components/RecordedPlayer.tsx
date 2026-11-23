@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { roomName } from '../data/floorPlan';
-import { roomSegments, shotAt, shotIndexAt, type TourVideo } from '../data/media';
+import { shotAt, shotIndexAt, type TourVideo } from '../data/media';
+import { recordedSegments } from '../state/recording';
 import { useMediaState, useVideoBox } from '../hooks/useVideo';
 import { formatTime } from '../lib/time';
 import type { Point } from '../state/types';
@@ -11,8 +12,10 @@ export type VideoMarker = { key: string; time: number; at: Point; node: ReactNod
 
 type Props = {
   media: TourVideo;
-  /** Seek target. Change `seekKey` to jump again to the same time. */
-  seekTo: number;
+  /** End of this tour's recording; playback, seeking and the room timeline stop here. */
+  end: number;
+  /** Seek target (null = stay at the start). Change `seekKey` to jump again to the same time. */
+  seekTo: number | null;
   seekKey: number;
   markers: VideoMarker[];
   caption?: ReactNode;
@@ -20,27 +23,29 @@ type Props = {
 
 const SPEEDS = [1, 1.5, 2];
 
-export function RecordedPlayer({ media, seekTo, seekKey, markers, caption }: Props) {
+export function RecordedPlayer({ media, end, seekTo, seekKey, markers, caption }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const { time, paused, duration, error } = useMediaState(ref);
   const { place } = useVideoBox(ref);
   const [speed, setSpeed] = useState(1);
-  const total = duration ?? media.duration;
+  const total = Math.min(duration ?? media.duration, end);
   const lengthMismatch = duration != null && Math.abs(duration - media.duration) > 1;
 
   const seek = useCallback(
     (t: number) => {
       const v = ref.current;
       if (!v) return;
-      const end = Number.isFinite(v.duration) ? v.duration : media.duration;
-      v.currentTime = Math.min(Math.max(0, t), Math.max(0, end - 0.05)); // never past the end
+      const fileEnd = Number.isFinite(v.duration) ? v.duration : media.duration;
+      const limit = Math.min(fileEnd, end);
+      v.currentTime = Math.min(Math.max(0, t), Math.max(0, limit - 0.05)); // never past the end of this tour
     },
-    [media.duration],
+    [media.duration, end],
   );
 
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
+    if (seekTo == null) return;
     const jump = () => seek(seekTo);
     if (v.readyState >= 1) jump();
     else v.addEventListener('loadedmetadata', jump, { once: true });
@@ -51,15 +56,28 @@ export function RecordedPlayer({ media, seekTo, seekKey, markers, caption }: Pro
     if (ref.current) ref.current.playbackRate = speed;
   }, [speed]);
 
+  // Footage after the tour ended isn't part of this tour: stop there.
+  useEffect(() => {
+    const v = ref.current;
+    if (v && time >= end) {
+      v.pause();
+      if (v.currentTime > end) v.currentTime = end;
+    }
+  }, [time, end]);
+
   const togglePlay = () => {
     const v = ref.current;
     if (!v) return;
-    if (v.paused) void v.play();
-    else v.pause();
+    if (!v.paused) v.pause();
+    else {
+      if (v.currentTime >= end - 0.1) v.currentTime = 0; // replay from the start
+      void v.play();
+    }
   };
 
   const shotIndex = shotIndexAt(media, time);
-  const visible = markers.filter((m) => shotIndexAt(media, m.time) === shotIndex);
+  const visible = markers.filter((m) => m.time <= end && shotIndexAt(media, m.time) === shotIndex);
+  const shown = Math.min(time, total);
 
   return (
     <div className="col gap12">
@@ -67,7 +85,7 @@ export function RecordedPlayer({ media, seekTo, seekKey, markers, caption }: Pro
         <video ref={ref} src={media.src} playsInline preload="auto" muted onClick={togglePlay} aria-label="Recorded tour video" data-testid="recorded-video" />
         {error && <MediaError src={media.src} />}
         <span className="chip dark layer top-left" data-testid="recorded-chip">
-          <Icon name={paused ? 'play' : 'pause'} size={12} /> Recorded · {roomName(shotAt(media, time).roomId)} · {formatTime(time)} of {formatTime(total)}
+          <Icon name={paused ? 'play' : 'pause'} size={12} /> Recorded · {roomName(shotAt(media, shown).roomId)} · {formatTime(shown)} of {formatTime(total)}
         </span>
         {visible.map((m) => {
           const pos = place(m.at);
@@ -94,7 +112,7 @@ export function RecordedPlayer({ media, seekTo, seekKey, markers, caption }: Pro
             <Icon name={paused ? 'play' : 'pause'} />
           </button>
           <span className="t-body-strong" data-testid="recorded-time">
-            {formatTime(time)} / {formatTime(total)}
+            {formatTime(shown)} / {formatTime(total)}
           </span>
           <span className="t-caption muted grow">{paused ? 'Paused' : 'Playing'}</span>
           <button
@@ -106,9 +124,9 @@ export function RecordedPlayer({ media, seekTo, seekKey, markers, caption }: Pro
             {speed}×
           </button>
         </div>
-        <input type="range" className="scrub" min={0} max={total} step={0.1} value={Math.min(time, total)} onChange={(e) => seek(Number(e.target.value))} aria-label="Seek" />
+        <input type="range" className="scrub" min={0} max={total} step={0.1} value={shown} onChange={(e) => seek(Number(e.target.value))} aria-label="Seek" />
         <div className="timeline" aria-label="Rooms in the recording">
-          {roomSegments(media).map((s) => {
+          {recordedSegments(media, total).map((s) => {
             const current = time >= s.start && time < s.end;
             const progress = current ? ((time - s.start) / (s.end - s.start)) * 100 : time >= s.end ? 100 : 0;
             return (
