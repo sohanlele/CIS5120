@@ -5,7 +5,7 @@ import { locationLabel, roomName } from '../../data/floorPlan';
 import { formatTime } from '../../lib/time';
 import { useStore } from '../../state/useStore';
 import { observationsForTour, questionsForTour, tourPath } from '../../state/selectors';
-import { isReviewable, observationMoment, questionMoment, recordingEnd, tourMedia } from '../../state/recording';
+import { isReviewable, observationMoment, questionMoment, recordingEnd, tourMedia, tourLayoutId } from '../../state/recording';
 import type { Evidence, Observation, Question } from '../../state/types';
 import { DemoBar } from '../../components/DemoControls';
 import { FloorPlan } from '../../components/FloorPlan';
@@ -121,6 +121,7 @@ export function MomentPage() {
             <div className="row gap12 muted-box">
               <div className="plan-thumb md">
                 <FloorPlan
+                  layoutId={tourLayoutId(tour)}
                   showFooter={false}
                   pins={question ? [{ id: question.id, n: question.pinNumber, plan: question.plan, status: question.status, label: `Pin ${question.pinNumber}` }] : []}
                   observations={observation ? [{ id: observation.id, plan: observation.plan, label: observation.title }] : []}

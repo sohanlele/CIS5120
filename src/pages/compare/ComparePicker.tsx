@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { SampleTourChip } from '../../components/StatusChip';
 import { APARTMENTS, GUIDE, type ApartmentId } from '../../data/sampleData';
 import { useStore } from '../../state/useStore';
 import { tourSlot } from '../../state/selectors';
@@ -58,6 +59,7 @@ export function ComparePicker() {
                     <div className="t-h3">{apt.title}</div>
                     <div className="t-body muted">{describe(tour)}</div>
                   </div>
+                  {tour.isSample && <SampleTourChip />}
                 </label>
               </li>
             );

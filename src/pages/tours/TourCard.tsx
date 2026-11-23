@@ -4,7 +4,8 @@ import { useStore } from '../../state/useStore';
 import { countQuestions, observationsForTour, questionsForTour, tourPath, tourSlot } from '../../state/selectors';
 import type { Tour } from '../../state/types';
 import { Icon } from '../../components/Icon';
-import { TourStageChip } from '../../components/StatusChip';
+import { SampleTourChip, StandInTourChip, TourStageChip } from '../../components/StatusChip';
+import { isLegacyTour } from '../../state/recording';
 
 function progress(total: number, answered: number, unresolved: number, notes: number) {
   if (total === 0) return notes ? `No requests · ${notes} note${notes > 1 ? 's' : ''} from Aisha` : 'No requests';
@@ -33,6 +34,8 @@ export function TourCard({ tour, compact }: { tour: Tour; compact?: boolean }) {
           <span>· {progress(counts.total, counts.answered, counts.couldntVerify + counts.notAnswered, notes)}</span>
         </div>
       </div>
+      {tour.isSample && <SampleTourChip />}
+      {isLegacyTour(tour) && <StandInTourChip />}
       <TourStageChip stage={tour.stage} />
       <Icon name="chevron-right" />
     </Link>

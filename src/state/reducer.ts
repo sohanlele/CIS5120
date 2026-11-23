@@ -2,9 +2,11 @@ import {
   CHAT_AFTER_REQUEST,
   CHAT_SEED,
   GUIDE,
+  LEGACY_OPTIONAL_SAMPLE_QUESTIONS,
+  LEGACY_SEED_QUESTIONS,
   OPTIONAL_SAMPLE_QUESTIONS,
   SAMPLE_GUIDE_EVENTS,
-  SAMPLE_OBSERVATION,
+  SAMPLE_OBSERVATIONS,
   SEED_QUESTIONS,
   TOUR_A_ID,
   buildSampleTourB,
@@ -15,22 +17,28 @@ import {
 } from '../data/sampleData';
 import { locateOnPlan, planPoint } from '../data/floorPlan';
 import { clockAt, formatTime, nowClock } from '../lib/time';
+import { tourLayoutId } from './recording';
 
 /** Start of a tour in minutes after midnight, from that tour's own schedule. */
 const tourStart = (s: DemoState, tourId: string) => slotById(s.tours[tourId]?.slotId ?? '').startMinutes;
 import type { ChatMessage, DemoState, Evidence, FollowUp, Point, Question, Tour } from './types';
 
-export const STATE_VERSION = 1;
+/**
+ * 2 = the real walkthrough replaced the stand-in clip for new tours. Version-1 saves load unchanged:
+ * their tours keep mediaId 'tour-a-recording', so they keep the stand-in clip, its plan and timestamps.
+ */
+export const STATE_VERSION = 2;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
 
 /** Exact-text match against configured sample questions (never keyword matching). */
-export function matchSampleKey(roomId: string, text: string): { sampleKey: string; topic: Question['topic'] } | null {
+export function matchSampleKey(roomId: string, text: string, layoutId = 'walkthrough'): { sampleKey: string; topic: Question['topic'] } | null {
   const n = norm(text);
-  for (const seed of SEED_QUESTIONS) {
+  const legacy = layoutId === 'standin';
+  for (const seed of legacy ? LEGACY_SEED_QUESTIONS : SEED_QUESTIONS) {
     if (seed.roomId === roomId && norm(seed.text) === n) return { sampleKey: seed.sampleKey, topic: seed.topic };
   }
-  for (const opt of OPTIONAL_SAMPLE_QUESTIONS) {
+  for (const opt of legacy ? LEGACY_OPTIONAL_SAMPLE_QUESTIONS : OPTIONAL_SAMPLE_QUESTIONS) {
     if (opt.roomId === roomId && opt.matchTexts.some((t) => norm(t) === n)) return { sampleKey: opt.sampleKey, topic: opt.topic };
   }
   return null;
@@ -146,6 +154,8 @@ function applySampleEvent(s: DemoState, q: Question, tourTime: number): DemoStat
 
 function addObservation(s: DemoState, tourId: string, tourTime: number): DemoState {
   if (Object.values(s.observations).some((o) => o.tourId === tourId)) return s;
+  const tour = s.tours[tourId];
+  const SAMPLE_OBSERVATION = SAMPLE_OBSERVATIONS[tour ? tourLayoutId(tour) : 'walkthrough'] ?? SAMPLE_OBSERVATIONS.walkthrough;
   const id = `obs-${tourId}`;
   const evId = `ev-${id}`;
   return {
@@ -197,11 +207,12 @@ export function reducer(s: DemoState, a: Action): DemoState {
       if (!tour || isBlank(a.text)) return s;
       if (a.source === 'plan' && !editable(tour)) return s;
       if (a.source === 'live' && tour.stage !== 'live') return s;
-      const loc = locateOnPlan(a.plan);
+      const layoutId = tourLayoutId(tour);
+      const loc = locateOnPlan(a.plan, layoutId);
       if (!loc) return s; // outside the apartment
       const [id, idCounter] = nextId(s, 'q');
       const text = a.text.trim();
-      const match = matchSampleKey(loc.roomId, text);
+      const match = matchSampleKey(loc.roomId, text, layoutId);
       const taken = match && Object.values(s.questions).some((q) => q.tourId === tour.id && q.sampleKey === match.sampleKey);
       const q: Question = {
         id,
@@ -237,7 +248,7 @@ export function reducer(s: DemoState, a: Action): DemoState {
       const q = s.questions[a.id];
       if (!q || isBlank(a.text) || !editable(s.tours[q.tourId])) return s;
       const text = a.text.trim();
-      const match = matchSampleKey(q.roomId, text);
+      const match = matchSampleKey(q.roomId, text, tourLayoutId(s.tours[q.tourId]));
       const taken = match && Object.values(s.questions).some((o) => o.id !== q.id && o.tourId === q.tourId && o.sampleKey === match.sampleKey);
       return setQ(s, { ...q, text, sampleKey: match && !taken ? match.sampleKey : null, topic: match && !taken ? match.topic : null });
     }
@@ -385,7 +396,7 @@ export function reducer(s: DemoState, a: Action): DemoState {
         if (ev) next = applySampleEvent(next, cur, Math.max(tour.liveTime, ev.moment.time));
         else next = setQ(next, { ...cur, status: 'not_answered', reason: notAnsweredReason(cur, false) });
       }
-      next = addObservation(next, tour.id, Math.max(tour.liveTime, SAMPLE_OBSERVATION.video.time));
+      next = addObservation(next, tour.id, tour.liveTime);
       return { ...next, tours: { ...next.tours, [tour.id]: { ...tour, stage: 'completed', focusQuestionId: null, endedAt: a.duration, liveTime: a.duration } } };
     }
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tourLayoutId } from '../../state/recording';
 import { useNavigate, useParams } from 'react-router-dom';
 import { APARTMENTS, GUIDE, TOUR_PRICE, slotById, type ApartmentId } from '../../data/sampleData';
 import { locateOnPlan, locationLabel } from '../../data/floorPlan';
@@ -46,7 +47,7 @@ export function PlanPage() {
 
   const placeDraft = (p: Point) => {
     if (sent) return;
-    const location = locateOnPlan(p);
+    const location = locateOnPlan(p, tourLayoutId(tour));
     if (!location) {
       setHint('That spot is outside the apartment — click inside a room to pin a question.');
       return;
@@ -177,11 +178,12 @@ export function PlanPage() {
               <span className="t-body muted grow wrap" aria-live="polite" data-testid="plan-hint">
                 {sent ? 'Plan sent · choose “Edit plan” to change it' : (hint ?? defaultHint)}
               </span>
-              <span className="chip listing">
-                <Icon name="info" size={13} /> Sample floor plan
+              <span className="chip listing" data-testid="plan-kind">
+                <Icon name="info" size={13} /> {tourLayoutId(tour) === 'standin' ? 'Earlier sample floor plan' : 'Approximate layout · not to scale'}
               </span>
             </div>
             <FloorPlan
+              layoutId={tourLayoutId(tour)}
               testId="plan-editor"
               pins={pins}
               anchors={anchors}

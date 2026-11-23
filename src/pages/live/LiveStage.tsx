@@ -191,6 +191,11 @@ export function LiveStage(props: Props) {
           </button>
         </div>
       )}
+      {composer.open && !playback.ended && (
+        <div className="chip dark stage-banner" data-testid="compose-paused">
+          <Icon name="pause" size={13} /> Feed paused while you write · question time {formatTime(pointer?.time ?? time)}
+        </div>
+      )}
       {playback.ended && <div className="chip dark stage-banner">The sample feed has ended — use “Simulate · tour ends” or “Leave tour”.</div>}
     </div>
   );

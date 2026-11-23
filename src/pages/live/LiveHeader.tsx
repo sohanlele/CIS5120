@@ -19,8 +19,8 @@ export function LiveHeader({ tour, media, time, onLeave }: { tour: Tour; media: 
           with {GUIDE.name} · {slot.date} · started {formatClock(slot.startMinutes)}
         </div>
       </div>
-      <span className="chip sample" title={media.standInNote}>
-        <Icon name="info" size={13} /> Demo simulation · prerecorded clip
+      <span className="chip sample" title={media.standIn ? media.standInNote : media.sourceNote} data-testid="sim-label">
+        <Icon name="info" size={13} /> Demo simulation · {media.standIn ? 'stand-in clip' : 'prerecorded walkthrough'}
       </span>
       <span className="t-caption muted row" data-testid="live-time">
         <span className="recording-dot" /> Recording for your review · {formatTime(time)}

@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { PLAN_H, PLAN_W, ROOMS } from '../data/floorPlan';
+import { DEFAULT_LAYOUT, PLAN_H, PLAN_W, layoutById, type Room } from '../data/floorPlan';
 import type { Point, QuestionStatus } from '../state/types';
 import { FloorPlanDrawing } from './FloorPlanDrawing';
 import { Icon } from './Icon';
@@ -29,6 +29,8 @@ type Props = {
   onRoomClick?: (roomId: string) => void;
   showFooter?: boolean;
   testId?: string;
+  /** which plan to draw — the tour's recording decides (see tourLayoutId) */
+  layoutId?: string;
 };
 
 const pct = (v: number) => `${(v * 100).toFixed(3)}%`;
@@ -42,7 +44,7 @@ function anchorPosition(p: Point): CSSProperties {
   };
 }
 
-const roomBox = (r: (typeof ROOMS)[number]): CSSProperties => ({
+const roomBox = (r: Room): CSSProperties => ({
   left: pct(r.rect.x / PLAN_W),
   top: pct(r.rect.y / PLAN_H),
   width: pct(r.rect.w / PLAN_W),
@@ -53,7 +55,7 @@ const roomBox = (r: (typeof ROOMS)[number]): CSSProperties => ({
  * The floor plan with pins, Aisha's notes and room highlights layered on top.
  * Everything is positioned in percentages of the drawing, so it stays put at any size.
  */
-export function FloorPlan({ pins = [], observations = [], highlights = [], anchors = [], onPlanClick, onRoomClick, showFooter = true, testId }: Props) {
+export function FloorPlan({ pins = [], observations = [], highlights = [], anchors = [], onPlanClick, onRoomClick, showFooter = true, testId, layoutId = DEFAULT_LAYOUT }: Props) {
   const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!onPlanClick) return;
     const r = e.currentTarget.getBoundingClientRect();
@@ -62,9 +64,9 @@ export function FloorPlan({ pins = [], observations = [], highlights = [], ancho
 
   return (
     <div className={`plan ${onPlanClick ? 'clickable' : ''}`} data-testid={testId} onClick={handleClick}>
-      <FloorPlanDrawing showFooter={showFooter} />
+      <FloorPlanDrawing showFooter={showFooter} layoutId={layoutId} />
 
-      {ROOMS.map((room) => {
+      {layoutById(layoutId).rooms.map((room) => {
         const h = highlights.find((x) => x.roomId === room.id);
         const tag = h?.tag && <span className="plan-room-tag">{h.tag}</span>;
         if (onRoomClick) {

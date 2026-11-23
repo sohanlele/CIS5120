@@ -72,8 +72,8 @@ export function RequestedPage() {
 
           {tour.isSample && (
             <p className="t-caption muted row gap4" data-testid="sample-request">
-              <Icon name="info" size={13} /> Sample request for another apartment. There’s no floor plan or recording for it in this prototype, so it can’t be planned
-              or started.
+              <Icon name="info" size={13} /> Sample tour: a prebuilt request for another apartment. It has no listing page, floor plan, recording or booking in this
+              prototype, so it can’t be planned or started.
             </p>
           )}
           {tour.stage === 'requested' && !tour.isSample && (

@@ -1,6 +1,6 @@
 // Sample content from the Figma page "hi-fi iteration 3 - renter only".
 // Screens read everything from here so the data can be swapped without touching UI code.
-import { MOMENTS, PHOTOS, TOUR_A_VIDEO } from './media';
+import { FRAMES, LEGACY_MOMENTS, MOMENTS, PHOTOS, TOUR_A_VIDEO } from './media';
 import { planPoint } from './floorPlan';
 import type { ChatMessage, DemoState, Evidence, Observation, Question, Tour } from '../state/types';
 
@@ -36,26 +36,28 @@ export const APARTMENTS = {
     walkShort: '~14 min walk',
     area: 'Spruce Hill, Philadelphia',
     areaShort: 'Spruce Hill',
-    layout: '1 bed · 1 bath · ~550 sq ft',
-    hero: PHOTOS.aExterior,
-    thumbs: [PHOTOS.aBedroom, PHOTOS.aKitchen],
+    layout: '1 bed · 1 bath',
+    /** frames from the walkthrough video — there is no exterior shot of this building */
+    hero: FRAMES.livingWide,
+    thumbs: [FRAMES.bedroom, FRAMES.microwave],
+    heroAlt: 'Living room with large windows (frame from the walkthrough video)',
+    thumbAlts: ['Bedroom (frame from the walkthrough video)', 'Kitchen with the microwave above the stove (frame from the walkthrough video)'],
     sections: [
       {
         title: 'Apartment',
         icon: 'home',
         rows: [
           { label: 'Rent', value: '$1,450/month', source: 'listing' },
-          { label: 'Layout', value: '1 bed, 1 bath, ~550 sq ft', source: 'listing' },
-          { label: 'Window direction', value: null, source: 'unchecked', checkKey: 'window' },
-          { label: 'Outlets by desk spot', value: null, source: 'unchecked', checkKey: 'outlets' },
+          { label: 'Layout', value: '1 bed, 1 bath', source: 'listing' },
+          { label: 'Living-room windows', value: null, source: 'unchecked', checkKey: 'windows' },
+          { label: 'Microwave', value: null, source: 'unchecked', checkKey: 'microwave' },
         ],
       },
       {
         title: 'Building',
         icon: 'layers',
         rows: [
-          { label: 'Laundry', value: 'In the basement', source: 'listing' },
-          { label: 'Laundry room access', value: null, source: 'unchecked' },
+          { label: 'Laundry', value: 'In-unit washer and dryer', source: 'listing' },
           { label: 'Roof deck', value: 'Mentioned in the listing', source: 'listing' },
           { label: 'Roof deck access', value: null, source: 'unchecked' },
         ],
@@ -86,6 +88,8 @@ export const APARTMENTS = {
     layout: '1 bed · 1 bath',
     hero: PHOTOS.bChestnut,
     thumbs: [],
+    heroAlt: '',
+    thumbAlts: [],
     sections: [],
   },
   pine: {
@@ -103,6 +107,8 @@ export const APARTMENTS = {
     layout: '',
     hero: PHOTOS.cPine,
     thumbs: [],
+    heroAlt: '',
+    thumbAlts: [],
     sections: [],
   },
 } as const;
@@ -133,26 +139,35 @@ export const slotById = (id: string) => ALL_SLOTS.find((s) => s.id === id) ?? AL
 export const TOUR_PRICE = '$30';
 
 /**
- * Seeded bedroom questions (Figma P1). Pin coordinates are plan pixels from the Figma plan.
- * `sampleKey` links a question to the simulated guide events below. Exact text from Figma.
+ * Seeded questions for the walkthrough apartment. Pin coordinates are plan pixels of the approximate
+ * layout (floorPlan.ts). `sampleKey` links a question to the simulated guide events below.
  */
 export const SEED_QUESTIONS = [
-  { sampleKey: 'window', text: 'Which direction does this face?', roomId: 'bedroom', spotLabel: 'window', px: 245, py: 24, topic: 'light' as const },
-  { sampleKey: 'outlets', text: 'Are there outlets here for my desk?', roomId: 'bedroom', spotLabel: 'wall by desk', px: 336, py: 72, topic: 'outlets' as const },
+  { sampleKey: 'windows', text: 'How big are the windows in the living room?', roomId: 'living', spotLabel: 'window', px: 435, py: 26, topic: 'light' as const },
+  { sampleKey: 'microwave', text: 'Is there a microwave above the stove?', roomId: 'kitchen', spotLabel: 'stove', px: 599, py: 306, topic: 'microwave' as const },
 ];
 
 /**
  * Optional sample question that is NOT seeded (Figma P2 adds it in the kitchen).
- * A renter question gets this sample answer only if it is in the Kitchen and its text is
+ * A renter question gets this sample response only if it is in the Kitchen and its text is
  * exactly one of `matchTexts` (case/punctuation-insensitive) — no keyword matching.
  */
 export const OPTIONAL_SAMPLE_QUESTIONS = [
   {
-    sampleKey: 'kitchen',
+    sampleKey: 'water',
     roomId: 'kitchen',
     topic: 'water' as const,
     matchTexts: ['Can you check the water pressure?', 'can u check the water pressure?'],
   },
+];
+
+/** Questions seeded for the old stand-in apartment — only matched for tours saved with that recording. */
+export const LEGACY_SEED_QUESTIONS = [
+  { sampleKey: 'window', text: 'Which direction does this face?', roomId: 'bedroom', topic: 'light' as const },
+  { sampleKey: 'outlets', text: 'Are there outlets here for my desk?', roomId: 'bedroom', topic: 'outlets' as const },
+];
+export const LEGACY_OPTIONAL_SAMPLE_QUESTIONS = [
+  { sampleKey: 'kitchen', roomId: 'kitchen', topic: 'water' as const, matchTexts: OPTIONAL_SAMPLE_QUESTIONS[0].matchTexts },
 ];
 
 /** `checkFrom` is where the camera reaches that spot, so "starts checking" can move the feed there. */
@@ -167,48 +182,103 @@ export type SampleGuideEvent =
     }
   | { kind: 'couldnt_verify'; checkFrom: number; reason: string; moment: { time: number; video: { x: number; y: number } } };
 
-/** What simulated Aisha does for each sample question. Nothing else ever gets an answer. */
+/**
+ * What simulated Aisha does for each sample question. Nothing else ever gets an answer.
+ * Every reply is something the walkthrough frames actually show; nothing was measured.
+ */
 export const SAMPLE_GUIDE_EVENTS: Record<string, SampleGuideEvent> = {
+  windows: {
+    checkFrom: MOMENTS.windows.checkFrom,
+    kind: 'answer',
+    text: 'They’re large — tall panes that run nearly floor to ceiling along the living-room wall, with an open city view. I didn’t measure them.',
+    shortText: 'Large, nearly floor to ceiling (not measured)',
+    moment: { time: MOMENTS.windows.time, video: MOMENTS.windows.video },
+    evidence: [
+      { kind: 'photo', image: FRAMES.windows, caption: 'Living-room windows · frame at 0:20', time: MOMENTS.windows.time },
+      { kind: 'moment', image: FRAMES.livingWide, caption: 'Living room and windows from the dining area', time: 13 },
+    ],
+  },
+  microwave: {
+    checkFrom: MOMENTS.microwave.checkFrom,
+    kind: 'answer',
+    text: 'Yes — a stainless microwave is mounted right above the stove.',
+    shortText: 'Yes, mounted above the stove',
+    moment: { time: MOMENTS.microwave.time, video: MOMENTS.microwave.video },
+    evidence: [
+      { kind: 'photo', image: FRAMES.microwave, caption: 'Microwave above the stove · frame at 0:18', time: MOMENTS.microwave.time },
+      { kind: 'moment', image: FRAMES.microwave, caption: 'Kitchen · stove and microwave', time: MOMENTS.microwave.time },
+    ],
+  },
+  water: {
+    checkFrom: MOMENTS.tap.checkFrom,
+    kind: 'couldnt_verify',
+    reason: 'The clip doesn’t show the tap running.',
+    moment: { time: MOMENTS.tap.time, video: MOMENTS.tap.video },
+  },
+
+  // ── legacy stand-in apartment (tours saved before the walkthrough was added) ──
   window: {
-    checkFrom: MOMENTS.window.checkFrom,
+    checkFrom: LEGACY_MOMENTS.window.checkFrom,
     kind: 'answer',
     text: 'Faces northeast — direct morning sun, quiet side street. Checked with my phone compass.',
     shortText: 'Faces northeast — morning sun.',
-    moment: { time: MOMENTS.window.time, video: MOMENTS.window.video },
+    moment: { time: LEGACY_MOMENTS.window.time, video: LEGACY_MOMENTS.window.video },
     evidence: [
-      { kind: 'photo', image: PHOTOS.evWindowView, caption: 'View from the bedroom window', time: MOMENTS.window.time },
-      { kind: 'moment', image: PHOTOS.aBedroom, caption: 'Bedroom window', time: MOMENTS.window.time },
+      { kind: 'photo', image: PHOTOS.evWindowView, caption: 'View from the bedroom window', time: LEGACY_MOMENTS.window.time },
+      { kind: 'moment', image: PHOTOS.aBedroom, caption: 'Bedroom window', time: LEGACY_MOMENTS.window.time },
     ],
   },
   outlets: {
-    checkFrom: MOMENTS.outlets.checkFrom,
+    checkFrom: LEGACY_MOMENTS.outlets.checkFrom,
     kind: 'answer',
     text: 'Yes — two outlets about 3 ft apart, both working (tested with a charger).',
     shortText: 'Two outlets about 3 ft apart, both working',
-    moment: { time: MOMENTS.outlets.time, video: MOMENTS.outlets.video },
+    moment: { time: LEGACY_MOMENTS.outlets.time, video: LEGACY_MOMENTS.outlets.video },
     evidence: [
-      { kind: 'photo', image: PHOTOS.evOutlets, caption: 'Outlets on the bedroom wall by the desk', time: MOMENTS.outlets.time },
-      { kind: 'moment', image: PHOTOS.evOutlets, caption: 'Bedroom wall by desk', time: MOMENTS.outlets.time },
+      { kind: 'photo', image: PHOTOS.evOutlets, caption: 'Outlets on the bedroom wall by the desk', time: LEGACY_MOMENTS.outlets.time },
+      { kind: 'moment', image: PHOTOS.evOutlets, caption: 'Bedroom wall by desk', time: LEGACY_MOMENTS.outlets.time },
     ],
   },
   kitchen: {
-    checkFrom: MOMENTS.kitchen.checkFrom,
+    checkFrom: LEGACY_MOMENTS.kitchen.checkFrom,
     kind: 'couldnt_verify',
     reason: 'Building water was off for maintenance during the tour. Aisha offered to send a clip later.',
-    moment: { time: MOMENTS.kitchen.time, video: MOMENTS.kitchen.video },
+    moment: { time: LEGACY_MOMENTS.kitchen.time, video: LEGACY_MOMENTS.kitchen.video },
   },
 };
 
-/** Aisha's unprompted observation (Figma L1e/L1f). Only appears after the simulated action. */
-export const SAMPLE_OBSERVATION = {
-  title: 'Small crack in the window frame',
-  detail: 'Hairline crack along the lower left corner of the frame.',
-  roomId: 'living',
-  spotLabel: 'window frame',
-  plan: planPoint(148, 466),
-  video: { point: MOMENTS.windowCrack.video, time: MOMENTS.windowCrack.time },
-  photo: PHOTOS.evWindowCrack,
+export type SampleObservation = {
+  title: string;
+  detail: string;
+  roomId: string;
+  spotLabel: string;
+  plan: { x: number; y: number };
+  video: { point: { x: number; y: number }; time: number };
+  photo: string;
 };
+
+/** Aisha's unprompted observation (Figma L1e/L1f), per floor plan. Only appears after the simulated action. */
+export const SAMPLE_OBSERVATIONS: Record<string, SampleObservation> = {
+  walkthrough: {
+    title: 'Stacked washer and dryer in the closet',
+    detail: 'The closet off the dining area holds a stacked washer and dryer.',
+    roomId: 'laundry',
+    spotLabel: 'washer & dryer',
+    plan: planPoint(210, 312),
+    video: { point: MOMENTS.laundry.video, time: MOMENTS.laundry.time },
+    photo: FRAMES.laundry,
+  },
+  standin: {
+    title: 'Small crack in the window frame',
+    detail: 'Hairline crack along the lower left corner of the frame.',
+    roomId: 'living',
+    spotLabel: 'window frame',
+    plan: planPoint(148, 466),
+    video: { point: LEGACY_MOMENTS.windowCrack.video, time: LEGACY_MOMENTS.windowCrack.time },
+    photo: PHOTOS.evWindowCrack,
+  },
+};
+export const SAMPLE_OBSERVATION = SAMPLE_OBSERVATIONS.walkthrough;
 
 export const CHAT_SEED: Omit<ChatMessage, 'id'>[] = [
   { from: 'renter', text: 'Hi Aisha! The listing mentions a roof deck. Could you check whether tenants can actually use it?', at: '3:10 PM', day: 'Monday, Nov 9' },

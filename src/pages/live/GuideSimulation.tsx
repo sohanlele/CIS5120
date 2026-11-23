@@ -1,6 +1,6 @@
-import { GUIDE, SAMPLE_GUIDE_EVENTS } from '../../data/sampleData';
+import { GUIDE, SAMPLE_GUIDE_EVENTS, SAMPLE_OBSERVATIONS } from '../../data/sampleData';
 import { roomName } from '../../data/floorPlan';
-import { MOMENTS, nextTimeInRoom, type TourVideo } from '../../data/media';
+import { nextTimeInRoom, type TourVideo } from '../../data/media';
 import type { Action } from '../../state/reducer';
 import type { Question, Tour } from '../../state/types';
 import { DemoBar, DemoChip } from '../../components/DemoControls';
@@ -39,8 +39,9 @@ export function GuideSimulation({ tour, media, focus, hasObservation, currentRoo
   };
 
   const addObservation = () => {
-    if (currentRoom !== 'living') seekForward(MOMENTS.windowCrack.time);
-    dispatch({ type: 'GUIDE_ADD_OBSERVATION', tourId: tour.id, tourTime: Math.max(time, MOMENTS.windowCrack.time) });
+    const obs = SAMPLE_OBSERVATIONS[media.layoutId] ?? SAMPLE_OBSERVATIONS.walkthrough;
+    if (currentRoom !== obs.roomId) seekForward(obs.video.time);
+    dispatch({ type: 'GUIDE_ADD_OBSERVATION', tourId: tour.id, tourTime: Math.max(time, obs.video.time) });
   };
 
   const checking = focus?.status === 'checking';

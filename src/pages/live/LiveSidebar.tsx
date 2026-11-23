@@ -1,4 +1,5 @@
 import { GUIDE } from '../../data/sampleData';
+import { tourLayoutId } from '../../state/recording';
 import { locationLabel, roomName } from '../../data/floorPlan';
 import type { Observation, Point, Question, Tour } from '../../state/types';
 import { FloorPlan, type PlanPin } from '../../components/FloorPlan';
@@ -50,6 +51,7 @@ export function LiveSidebar({ tour, questions, observations, currentRoom, active
           </div>
         )}
         <FloorPlan
+          layoutId={tourLayoutId(tour)}
           testId="live-plan"
           pins={pins}
           onPlanClick={onPlanClick}

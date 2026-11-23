@@ -107,6 +107,7 @@ export function CompareTable() {
                     <div className="t-h3">{APARTMENTS[tour.apartmentId as ApartmentId].compareTitle}</div>
                     <div className="t-caption muted">
                       {recordedLabel(tour)} · with {GUIDE.name}
+                      {tour.isSample && ' · sample tour (photos only, no video)'}
                     </div>
                   </th>
                 ))}

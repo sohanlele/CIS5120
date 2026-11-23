@@ -147,7 +147,9 @@ export function RecordedPlayer({ media, end, seekTo, seekKey, markers, caption }
           })}
         </div>
         {caption && <p className="t-caption muted" style={{ marginTop: 8 }}>{caption}</p>}
-        {media.standIn && <p className="t-caption faint">Stand-in recording ({formatTime(total)}) built from the design stills — not real tour footage.</p>}
+        <p className="t-caption faint" data-testid="recording-source">
+          {media.standIn ? `Stand-in recording (${formatTime(total)}) built from the design stills — not real tour footage.` : media.sourceNote}
+        </p>
         {lengthMismatch && <p className="field-error">Media length {formatTime(duration!)} doesn’t match the configured {formatTime(media.duration)} — check src/data/media.ts.</p>}
       </div>
     </div>

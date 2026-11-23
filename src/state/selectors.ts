@@ -1,7 +1,7 @@
-import { ROOMS, roomName } from '../data/floorPlan';
+import { layoutById, roomName } from '../data/floorPlan';
 import { APARTMENTS, slotById, type ApartmentId } from '../data/sampleData';
 import { formatTime } from '../lib/time';
-import { questionMoment, recordingEnd, tourMedia } from './recording';
+import { questionMoment, recordingEnd, tourLayoutId, tourMedia } from './recording';
 import type { DemoState, Evidence, Observation, Question, Tour } from './types';
 
 export const questionsForTour = (s: DemoState, tourId: string): Question[] =>
@@ -63,7 +63,8 @@ export type RoomSummary = {
 export function roomSummaries(s: DemoState, tourId: string): RoomSummary[] {
   const qs = questionsForTour(s, tourId);
   const obs = observationsForTour(s, tourId);
-  return ROOMS.map((r) => {
+  const tour = s.tours[tourId];
+  return layoutById(tour ? tourLayoutId(tour) : undefined).rooms.map((r) => {
     const rq = qs.filter((q) => q.roomId === r.id);
     const ro = obs.filter((o) => o.roomId === r.id);
     const clipCount = rq.filter((q) => q.answer?.moment || q.guideMoment || q.video).length + ro.length;
@@ -119,11 +120,15 @@ export function compareRows(s: DemoState, tourIds: string[]): CompareRow[] {
   const tours = tourIds.map((id) => s.tours[id]).filter(Boolean);
   const apt = (t: Tour) => APARTMENTS[t.apartmentId as ApartmentId];
   const row = (key: string, label: string, f: (t: Tour) => CompareCell[]): CompareRow => ({ key, label, cells: tours.map(f) });
+  const asked = (topic: Question['topic']) => tours.some((t) => questionsForTour(s, t.id).some((q) => q.topic === topic));
+  // a topic row only appears if one of the two tours actually asked about it
+  const topicRow = (topic: NonNullable<Question['topic']>, label: string) => (asked(topic) ? [row(topic, label, (t) => [topicCell(s, t, topic)])] : []);
   return [
-    row('rent', 'Rent & distance to Penn', (t) => [{ text: `${apt(t).rentShort} · ${apt(t).walkShort}`, source: 'listing' }]),
-    row('light', 'Natural light', (t) => [topicCell(s, t, 'light')]),
-    row('outlets', 'Outlets near the desk', (t) => [topicCell(s, t, 'outlets')]),
-    row('water', 'Water pressure', (t) => [topicCell(s, t, 'water')]),
+    row('rent', 'Rent & distance to Penn (sample listings)', (t) => [{ text: `${apt(t).rentShort} · ${apt(t).walkShort}`, source: 'listing' }]),
+    ...topicRow('light', 'Windows & natural light'),
+    ...topicRow('microwave', 'Microwave'),
+    ...topicRow('outlets', 'Outlets near the desk'),
+    ...topicRow('water', 'Water pressure'),
     row('obs', 'Guide observations', (t) => {
       const obs = observationsForTour(s, t.id);
       if (!obs.length) return [{ text: 'None added on this tour', source: 'none' }];

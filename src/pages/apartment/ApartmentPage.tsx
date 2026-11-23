@@ -46,21 +46,17 @@ export function ApartmentPage() {
     <>
       <TopNav active="find" />
       <main className="page">
-        {/* recommendations are out of scope for this prototype */}
-        <span className="backlink inert" title="Not part of this prototype" style={{ marginBottom: 20 }}>
-          <Icon name="chevron-left" /> Back to recommendations
-        </span>
 
         <div className="two-col listing-layout">
           <div className="col gap20">
-            <div className="gallery">
-              <img src={apt.hero} alt="Building exterior on Baltimore Ave" />
+            <div className="gallery portrait">
+              <img src={apt.hero} alt={apt.heroAlt} />
               <div className="gallery-side">
-                <img src={apt.thumbs[0]} alt="Bedroom with window" />
+                <img src={apt.thumbs[0]} alt={apt.thumbAlts[0]} />
                 <div className="gallery-more">
-                  <img src={apt.thumbs[1]} alt="Kitchen" />
+                  <img src={apt.thumbs[1]} alt={apt.thumbAlts[1]} />
                   <span className="chip sample">
-                    <Icon name="layers" size={13} /> All 8 photos
+                    <Icon name="play" size={13} /> Frames from the walkthrough video
                   </span>
                 </div>
               </div>
@@ -71,8 +67,8 @@ export function ApartmentPage() {
                 <span className="chip solid">
                   <Icon name="star" size={13} /> Top pick for you
                 </span>
-                <span className="chip sample">
-                  <Icon name="info" size={13} /> Sample listing
+                <span className="chip sample" data-testid="fictional-listing">
+                  <Icon name="info" size={13} /> Sample listing · address, rent and distance are fictional
                 </span>
               </div>
               <div className="row between wrap-items gap12">
@@ -150,10 +146,7 @@ export function ApartmentPage() {
                 <div className="t-body">{GUIDE.review.quote}</div>
                 <div className="t-caption muted">{GUIDE.review.by}</div>
               </div>
-              <div className="row between">
-                <span className="backlink inert" title="Not part of this prototype">
-                  <Icon name="chevron-right" /> View all {GUIDE.tours} reviews
-                </span>
+              <div className="row end">
                 <button type="button" className="btn secondary" onClick={() => navigate('/messages')}>
                   <Icon name="message" /> Message {GUIDE.firstName}
                 </button>

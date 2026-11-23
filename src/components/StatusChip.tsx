@@ -45,3 +45,17 @@ export function TourStageChip({ stage }: { stage: TourStage }) {
     </span>
   );
 }
+
+/** Marks the prebuilt sample tours (Chestnut St, Pine St): no listing, recording or booking flow. */
+export const SampleTourChip = () => (
+  <span className="chip sample" data-testid="sample-tour-chip" title="Prebuilt sample tour: there is no listing page, video or booking for this apartment">
+    <Icon name="info" size={13} /> Sample tour
+  </span>
+);
+
+/** Marks tours saved before the real walkthrough was added; they keep the old stand-in clip. */
+export const StandInTourChip = () => (
+  <span className="chip sample" data-testid="standin-tour-chip" title="Saved before the real walkthrough was added — this tour keeps the earlier stand-in clip and sample floor plan">
+    <Icon name="info" size={13} /> Earlier stand-in recording
+  </span>
+);

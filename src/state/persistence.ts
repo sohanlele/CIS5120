@@ -21,7 +21,7 @@ export function loadState(storage: Reader | null = browserStorage()): DemoState 
     const raw = storage?.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as DemoState;
-      if (parsed?.version === STATE_VERSION && parsed.tours && parsed.questions) return migrate(parsed);
+      if (parsed?.version >= 1 && parsed.version <= STATE_VERSION && parsed.tours && parsed.questions) return migrate(parsed);
     }
   } catch {
     // unreadable JSON falls through to a fresh seed
@@ -47,7 +47,7 @@ function migrate(state: DemoState): DemoState {
     const seed = m.id.startsWith('chat-seed-') ? CHAT_SEED[Number(m.id.slice(10))] : undefined;
     return seed ? { ...m, text: seed.text } : m;
   });
-  return { ...state, questions, tours, chat };
+  return { ...state, version: STATE_VERSION, questions, tours, chat };
 }
 
 export function saveState(state: DemoState, storage: Writer | null = browserStorage()) {

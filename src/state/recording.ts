@@ -37,3 +37,8 @@ export function recordedSegments(media: TourVideo, end: number) {
     .filter((s) => s.start < end)
     .map((s) => ({ ...s, end: Math.min(s.end, end) }));
 }
+
+/** The floor plan a tour's pins belong to: its recording's layout (old stand-in tours keep the old plan). */
+export const tourLayoutId = (tour: Tour): string => (tour.mediaId ? VIDEOS[tour.mediaId]?.layoutId : undefined) ?? 'walkthrough';
+/** true for tours saved with the old stand-in clip */
+export const isLegacyTour = (tour: Tour) => tour.mediaId === 'tour-a-recording';

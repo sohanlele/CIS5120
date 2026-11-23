@@ -5,7 +5,7 @@ import { shotAt } from '../../data/media';
 import { formatTime } from '../../lib/time';
 import { useStore } from '../../state/useStore';
 import { observationsForTour, questionsForTour, tourPath } from '../../state/selectors';
-import { isReviewable, observationMoment, questionMoment, recordedSegments, recordingEnd, tourMedia } from '../../state/recording';
+import { isReviewable, observationMoment, questionMoment, recordedSegments, recordingEnd, tourMedia, tourLayoutId } from '../../state/recording';
 import type { Evidence } from '../../state/types';
 import { DemoBar } from '../../components/DemoControls';
 import { FloorPlan } from '../../components/FloorPlan';
@@ -63,6 +63,7 @@ export function RoomPage() {
               <span className="t-body muted">selected</span>
             </div>
             <FloorPlan
+              layoutId={tourLayoutId(tour)}
               onRoomClick={(id) => navigate(`/tours/${tour.id}/room/${id}`)}
               highlights={[{ roomId, tone: 'selected' }]}
               pins={allQuestions.map((q) => ({ id: q.id, n: q.pinNumber, plan: q.plan, status: q.status, label: `Request ${q.pinNumber}`, onClick: () => navigate(questionLink(q.id)) }))}

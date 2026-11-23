@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
+import { tourLayoutId } from '../../state/recording';
 import { APARTMENTS, GUIDE, type ApartmentId } from '../../data/sampleData';
 import { locationLabel, roomName } from '../../data/floorPlan';
 import { formatTime } from '../../lib/time';
@@ -90,6 +91,7 @@ export function ReviewOverview() {
               <span className="t-body muted">Click a room or a pin</span>
             </div>
             <FloorPlan
+              layoutId={tourLayoutId(tour)}
               testId="review-plan"
               onRoomClick={(roomId) => navigate(`/tours/${tour.id}/room/${roomId}`)}
               highlights={roomHighlights(rooms)}

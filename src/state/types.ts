@@ -69,7 +69,7 @@ export type Question = {
   /** key into SAMPLE_GUIDE_EVENTS – only set for seeded/matching sample questions */
   sampleKey: string | null;
   /** comparison topic, only for sample questions (never inferred from text) */
-  topic: 'light' | 'outlets' | 'water' | 'laundry' | null;
+  topic: 'light' | 'microwave' | 'outlets' | 'water' | 'laundry' | null;
   focus: { sentAt: string; tourTime: number } | null; // sentAt = tour clock, e.g. "10:21"
   checkingAt: string | null;
   answer: Answer | null;

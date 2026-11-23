@@ -38,6 +38,8 @@ export function LivePage() {
   const [planHint, setPlanHint] = useState<string | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [openEvidence, setOpenEvidence] = useState<Evidence | null>(null);
+  // the feed pauses while the renter writes a question, and resumes only if it was playing
+  const resumeAfterCompose = useRef(false);
 
   if (!tour || !media) return <NotFound />;
   if (tour.stage === 'planning') return <Redirect to={`/tours/${tour.id}/plan`} />;
@@ -49,7 +51,7 @@ export function LivePage() {
   const currentRoom = shotAt(media, time).roomId;
   const focus = tour.focusQuestionId ? state.questions[tour.focusQuestionId] : undefined;
   const composing = panel.kind === 'compose';
-  const spotLocation = spot ? locateOnPlan(spot) : null;
+  const spotLocation = spot ? locateOnPlan(spot, media.layoutId) : null;
 
   const pointAt = (e: React.MouseEvent) => {
     const v = videoRef.current;
@@ -73,7 +75,7 @@ export function LivePage() {
       setPlanHint(`Select a numbered pin to ask ${GUIDE.firstName} to focus there.`);
       return;
     }
-    if (!locateOnPlan(p)) {
+    if (!locateOnPlan(p, media.layoutId)) {
       setPlanHint('That spot is outside the apartment — click inside a room.');
       return;
     }
@@ -94,8 +96,19 @@ export function LivePage() {
 
   const openObservation = (o: Observation) => setPanel({ kind: 'observation', observationId: o.id });
 
+  const pauseForCompose = () => {
+    const v = videoRef.current;
+    resumeAfterCompose.current = !!v && !v.paused && !v.ended;
+    v?.pause();
+  };
+  const resumeFeed = () => {
+    if (resumeAfterCompose.current) void videoRef.current?.play().catch(() => {});
+    resumeAfterCompose.current = false;
+  };
+
   const saveQuestion = (text: string) => {
     if (!pointer || !spot) return;
+    resumeFeed();
     dispatch({ type: 'ADD_QUESTION', tourId: tour.id, text, plan: spot, source: 'live', video: pointer });
     setPlanHint(null);
     setPanel({ kind: 'saved', pinNumber: tour.nextPinNumber });
@@ -109,7 +122,8 @@ export function LivePage() {
   };
 
   const endEarly = () => {
-    dispatch({ type: 'END_TOUR_EARLY', tourId: tour.id, tourTime: Math.floor(videoRef.current?.currentTime ?? time) });
+    // keep sub-second precision: with a 34 s clip, rounding down could cut off an answer that just arrived
+    dispatch({ type: 'END_TOUR_EARLY', tourId: tour.id, tourTime: Math.round((videoRef.current?.currentTime ?? time) * 100) / 100 });
     navigate(`/tours/${tour.id}/ended`);
   };
 
@@ -134,10 +148,12 @@ export function LivePage() {
             onDismissPointer={dismissPointer}
             onStartCompose={() => {
               setPlanHint(null);
+              pauseForCompose();
               setPanel({ kind: 'compose' });
             }}
             onSaveQuestion={saveQuestion}
             onCancelCompose={() => {
+              resumeFeed();
               setPlanHint(null);
               setSpot(null);
               setPanel({ kind: 'pointer', roomId: currentRoom });
@@ -147,7 +163,7 @@ export function LivePage() {
           />
 
           <div className="card tight row gap12">
-            <CallControls videoRef={videoRef} />
+            <CallControls videoRef={videoRef} hasAudio={media.hasAudio} />
             <span className="t-caption muted grow center">Click the video to point · select a pin to ask {GUIDE.firstName} to focus there</span>
             <button type="button" className="btn secondary sm pill" onClick={() => navigate('/messages')}>
               <Icon name="message" size={14} /> Chat
@@ -216,7 +232,7 @@ export function LivePage() {
  * Call controls from the Figma frame. Audio really mutes/unmutes the tour video (the feed starts
  * muted so it can autoplay). The mic is simulated: there is no call, so no microphone is ever requested.
  */
-function CallControls({ videoRef }: { videoRef: React.RefObject<HTMLVideoElement | null> }) {
+function CallControls({ videoRef, hasAudio }: { videoRef: React.RefObject<HTMLVideoElement | null>; hasAudio: boolean }) {
   const [micOn, setMicOn] = useState(true);
   const [muted, setMuted] = useState(true);
 
@@ -250,7 +266,8 @@ function CallControls({ videoRef }: { videoRef: React.RefObject<HTMLVideoElement
         type="button"
         className="btn soft sm pill"
         aria-pressed={!muted}
-        title={muted ? 'Turn on the tour video’s sound' : 'Mute the tour video'}
+        title={hasAudio ? (muted ? 'Turn on the tour video’s sound' : 'Mute the tour video') : 'This prerecorded walkthrough has no sound'}
+        aria-description={hasAudio ? undefined : 'The prerecorded walkthrough has no audio track, so turning audio on plays nothing.'}
         onClick={toggleAudio}
         data-testid="audio-toggle"
       >

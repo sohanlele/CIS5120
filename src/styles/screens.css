@@ -5,6 +5,9 @@
 .gallery-side { display: grid; grid-template-rows: 1fr 1fr; gap: 8px; min-height: 0; }
 .gallery-more { position: relative; min-height: 0; }
 .gallery-more .chip { position: absolute; right: 8px; bottom: 8px; }
+/* portrait frames from the walkthrough video: three tiles close to the frames' own shape, so little is cut off */
+.gallery.portrait { grid-template-columns: repeat(3, 1fr); height: clamp(260px, 24vw, 340px); }
+.gallery.portrait .gallery-side { display: contents; }
 .listing-rent { color: var(--text-1); }
 .listing-section { padding: 20px 20px 8px; }
 .listing-section h2 { margin-bottom: 8px; }

@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
+import { tourLayoutId } from '../state/recording';
 import { APARTMENTS, GUIDE, type ApartmentId } from '../data/sampleData';
 import { locationLabel } from '../data/floorPlan';
 import { clockAt, formatTime } from '../lib/time';
@@ -58,6 +59,7 @@ export function EndedPage() {
           <section className="card pad">
             <h2 className="t-h3 section-title">Your plan when the tour ended</h2>
             <FloorPlan
+              layoutId={tourLayoutId(tour)}
               onRoomClick={(roomId) => navigate(`/tours/${tour.id}/room/${roomId}`)}
               pins={questions.map((q) => ({
                 id: q.id,
