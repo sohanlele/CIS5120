@@ -38,8 +38,9 @@ export function LivePage() {
   const [planHint, setPlanHint] = useState<string | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [openEvidence, setOpenEvidence] = useState<Evidence | null>(null);
-  // the feed pauses while the renter writes a question, and resumes only if it was playing
-  const resumeAfterCompose = useRef(false);
+  // The feed holds on the frame while a "look here" pointer is up (and while a question is written
+  // from it), so the pointer stays on what was pointed at. It resumes only if it was playing.
+  const resumeAfterPointer = useRef(false);
 
   if (!tour || !media) return <NotFound />;
   if (tour.stage === 'planning') return <Redirect to={`/tours/${tour.id}/plan`} />;
@@ -58,12 +59,17 @@ export function LivePage() {
     if (!v || composing) return; // keep the composer where it is while typing
     const point = clickToVideoPoint(v, e.clientX, e.clientY);
     if (!point) return; // clicked the letterbox
+    if (!pointer) {
+      resumeAfterPointer.current = !v.paused && !v.ended;
+      v.pause();
+    }
     setPointer({ point, time: v.currentTime });
     setSpot(null);
     setPanel({ kind: 'pointer', roomId: currentRoom });
   };
 
   const dismissPointer = () => {
+    resumeFeed();
     setPlanHint(null);
     setPointer(null);
     setSpot(null);
@@ -88,6 +94,7 @@ export function LivePage() {
   // Selecting an open request asks Aisha to focus on it; it doesn't mark it checked.
   const openQuestion = (q: Question) => {
     setPlanHint(null);
+    if (pointer) resumeFeed();
     setPointer(null);
     setSpot(null);
     if ((q.status === 'to_check' || q.status === 'checking') && tour.focusQuestionId !== q.id) focusOn(q);
@@ -96,15 +103,10 @@ export function LivePage() {
 
   const openObservation = (o: Observation) => setPanel({ kind: 'observation', observationId: o.id });
 
-  const pauseForCompose = () => {
-    const v = videoRef.current;
-    resumeAfterCompose.current = !!v && !v.paused && !v.ended;
-    v?.pause();
-  };
-  const resumeFeed = () => {
-    if (resumeAfterCompose.current) void videoRef.current?.play().catch(() => {});
-    resumeAfterCompose.current = false;
-  };
+  function resumeFeed() {
+    if (resumeAfterPointer.current) void videoRef.current?.play().catch(() => {});
+    resumeAfterPointer.current = false;
+  }
 
   const saveQuestion = (text: string) => {
     if (!pointer || !spot) return;
@@ -150,12 +152,11 @@ export function LivePage() {
             onDismissPointer={dismissPointer}
             onStartCompose={() => {
               setPlanHint(null);
-              pauseForCompose();
               setPanel({ kind: 'compose' });
             }}
             onSaveQuestion={saveQuestion}
             onCancelCompose={() => {
-              resumeFeed();
+              // back to the pointer: the feed stays held until the pointer is dismissed
               setPlanHint(null);
               setSpot(null);
               setPanel({ kind: 'pointer', roomId: currentRoom });

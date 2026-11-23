@@ -1,4 +1,5 @@
-import { VIDEOS, roomSegments, type TourVideo } from '../data/media';
+import { PHOTOS, VIDEOS, roomSegments, type TourVideo } from '../data/media';
+import { APARTMENTS, type ApartmentId } from '../data/sampleData';
 import type { Observation, Point, Question, Tour } from './types';
 
 export type Moment = { time: number; video: Point };
@@ -42,3 +43,10 @@ export function recordedSegments(media: TourVideo, end: number) {
 export const tourLayoutId = (tour: Tour): string => (tour.mediaId ? VIDEOS[tour.mediaId]?.layoutId : undefined) ?? 'walkthrough';
 /** true for tours saved with the old stand-in clip */
 export const isLegacyTour = (tour: Tour) => tour.mediaId === 'tour-a-recording';
+
+/** Card image for a tour: older stand-in tours show the stand-in apartment, not the walkthrough frames. */
+export function tourThumb(tour: Tour): string {
+  if (isLegacyTour(tour)) return PHOTOS.aBedroom;
+  const apt = APARTMENTS[tour.apartmentId as ApartmentId];
+  return apt.thumbs[0] ?? apt.hero;
+}

@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { tourThumb } from '../../state/recording';
 import { SampleTourChip } from '../../components/StatusChip';
 import { APARTMENTS, GUIDE, type ApartmentId } from '../../data/sampleData';
 import { useStore } from '../../state/useStore';
@@ -54,7 +55,7 @@ export function ComparePicker() {
                     onChange={() => dispatch({ type: 'TOGGLE_COMPARE', tourId: tour.id })}
                     aria-label={`Compare ${apt.title}`}
                   />
-                  <img src={apt.thumbs[0] ?? apt.hero} alt="" />
+                  <img src={tourThumb(tour)} alt="" />
                   <div className="grow">
                     <div className="t-h3">{apt.title}</div>
                     <div className="t-body muted">{describe(tour)}</div>

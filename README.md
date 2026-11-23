@@ -110,8 +110,9 @@ docs/              the prompts this was built from (PROMPT, FIXES-PROMPT, NAVIGA
   the shots in `media.ts`, including the building hallway at the start and the returns to the kitchen and
   living room. Select a pin (plan or list) to send a focus request (focus ≠ checked). Click the picture for a
   temporary “Look here” pointer (clicks on the side bars are ignored; click elsewhere moves it, click it to
-  dismiss). “Save as question” opens the sticky composer and **pauses the feed** until you save or cancel
-  (it resumes only if it was playing); the question keeps the video time from when the pointer was placed.
+  dismiss). Placing the pointer **holds the feed on that frame**, so the pointer stays on what you pointed
+  at; it stays held while you write the question and resumes (only if it was playing) when you save, dismiss
+  the pointer or open a request. The question keeps the video time from when the pointer was placed.
   You must click the matching spot on the plan before saving. Pointer and note positions are fractions of the
   visible picture, so they stay put when the window is resized. When the 34-second feed ends, a banner says
   so; you can still point at the last frame, save questions and use the demo controls.
@@ -270,9 +271,9 @@ so `npm run browsers:install` had nothing to download.)
   old-apartment claims, listing/evidence images are walkthrough frames, seeded pins land on their spots, a full
   tour's results, a version-1 save keeping the stand-in clip, plan and 1:05 moment without a reset, new tours
   using the walkthrough, a legacy draft keeping its own plan).
-- `npm run test:browser` → 100/100 (`e2e/browser-checks.cjs`): plan editing, no-plan path, chat, live feed
-  with the real file, side-bar clicks ignored, pointer placement, composer pausing and resuming the feed with
-  the pointer's timestamp, live questions, resize, focus switching, answers, observation, leaving, finishing,
+- `npm run test:browser` → 102/102 (`e2e/browser-checks.cjs`): plan editing, no-plan path, chat, live feed
+  with the real file, side-bar clicks ignored, pointer placement holding the feed and dismissal resuming it,
+  the composer keeping it paused and saving resuming it with the pointer's timestamp, live questions, resize, focus switching, answers, observation, leaving, finishing,
   review totals, comparison, recorded playback (tap moment 0:09.5, Bedroom segment 0:23, 9 room segments, no
   Bathroom, seeking capped at 34.52), follow-ups, missing media, reset.
 - `npm run test:regressions` → 45/45 (`e2e/regression-checks.cjs`): earlier fixes re-checked with the new

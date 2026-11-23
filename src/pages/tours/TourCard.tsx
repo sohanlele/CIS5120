@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { tourThumb } from '../../state/recording';
 import { APARTMENTS, type ApartmentId } from '../../data/sampleData';
 import { useStore } from '../../state/useStore';
 import { countQuestions, observationsForTour, questionsForTour, tourPath, tourSlot } from '../../state/selectors';
@@ -24,7 +25,7 @@ export function TourCard({ tour, compact }: { tour: Tour; compact?: boolean }) {
   const notes = observationsForTour(state, tour.id).length;
   return (
     <Link to={tourPath(tour)} className={`card row gap16 tour-card ${compact ? 'compact' : ''}`} data-testid={`tour-card-${tour.id}`}>
-      {!compact && <img src={apt.thumbs[0] ?? apt.hero} alt="" />}
+      {!compact && <img src={tourThumb(tour)} alt="" />}
       <div className="grow col gap4">
         <div className={compact ? 't-body-strong' : 't-h3'}>{apt.title}</div>
         <div className="t-body muted row gap8 wrap-items">

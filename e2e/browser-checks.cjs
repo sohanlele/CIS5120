@@ -169,7 +169,12 @@ async function seekLive(page, t) {
   const stage = await page.getByTestId('video-click-layer').boundingBox();
   await page.mouse.click(stage.x + 10, stage.y + stage.height / 2);
   check('clicking the black side bar places no pointer', (await page.getByTestId('pointer').count()) === 0);
+  const vt = () => page.evaluate(() => document.querySelector('video').currentTime);
+  const isPaused = () => page.evaluate(() => document.querySelector('video').paused);
   await clickVideo(page, 0.2, 0.5);
+  const heldAt = await vt();
+  await page.waitForTimeout(1200);
+  check('placing a pointer holds the feed on that frame', (await isPaused()) && Math.abs((await vt()) - heldAt) < 0.05 && /held on your pointer/.test(await page.getByTestId('compose-paused').textContent()));
   let ptr = await page.getByTestId('pointer').boundingBox();
   const vb = await pictureBox(page);
   check('pointer appears at the click location', Math.abs(ptr.x + ptr.width / 2 - (vb.x + vb.width * 0.2)) < 3 && Math.abs(ptr.y + ptr.height / 2 - (vb.y + vb.height * 0.5)) < 3);
@@ -178,14 +183,14 @@ async function seekLive(page, t) {
   check('clicking elsewhere replaces the pointer', (await page.getByTestId('pointer').count()) === 1 && Math.abs(ptr.x + ptr.width / 2 - (vb.x + vb.width * 0.6)) < 3);
   await page.getByTestId('pointer').click();
   check('clicking the pointer dismisses it', (await page.getByTestId('pointer').count()) === 0);
+  await page.waitForTimeout(300);
+  check('dismissing the pointer resumes the feed', !(await isPaused()));
   check('pointer does not change the request count', (await page.getByTestId('live-request-count').textContent()) === 'Your requests · 2');
   // save as question needs a plan spot
-  const vt = () => page.evaluate(() => document.querySelector('video').currentTime);
-  const isPaused = () => page.evaluate(() => document.querySelector('video').paused);
   await clickVideo(page, 0.18, 0.5);
   const pointedAt = await vt();
   await page.getByTestId('save-as-question').click();
-  check('opening the question composer pauses the simulated feed', (await isPaused()) && (await page.getByTestId('compose-paused').count()) === 1);
+  check('the feed stays paused with the composer open', (await isPaused()) && /while you write/.test(await page.getByTestId('compose-paused').textContent()));
   await page.getByLabel('Question text').fill('Is this window drafty in winter?');
   await page.waitForTimeout(1200);
   check('feed stays paused while writing', (await isPaused()) && Math.abs((await vt()) - pointedAt) < 1);
