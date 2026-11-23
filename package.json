@@ -12,7 +12,8 @@
     "test:browser": "node e2e/browser-checks.cjs",
     "media:standin": "bash scripts/make-standin-video.sh",
     "build:static": "VITE_ROUTER=hash vite build --base ./ --outDir dist-static",
-    "test:regressions": "node e2e/regression-checks.cjs"
+    "test:regressions": "node e2e/regression-checks.cjs",
+    "test:navigation": "node e2e/navigation-checks.cjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
