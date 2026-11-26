@@ -13,6 +13,11 @@ import './styles/components.css';
 import './styles/screens.css';
 import App from './App.tsx';
 
+// Hosted previews only pass a plain "#name" through their links, so "#hello-world" opens "#/hello-world".
+if (import.meta.env.VITE_ROUTER === 'hash' && /^#[A-Za-z0-9-]+$/.test(window.location.hash)) {
+  window.location.replace('#/' + window.location.hash.slice(1));
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
