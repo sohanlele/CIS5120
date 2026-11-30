@@ -1,4 +1,4 @@
-// Browser checks for the real walkthrough video (docs/WALKTHROUGH-PROMPT.md).
+// Browser checks for the real walkthrough video.
 // Usage: start the app, then  node e2e/walkthrough-checks.cjs [baseUrl]
 const { chromium } = require('playwright');
 const BASE = process.argv[2] || 'http://127.0.0.1:5173';

@@ -1,4 +1,4 @@
-// Regression tests for the real walkthrough video (docs/WALKTHROUGH-PROMPT.md): the recording, plan,
+// Regression tests for the real walkthrough video: the recording, plan,
 // sample answers and timestamps must agree with each other, and older saves keep their own recording.
 import { describe, expect, it } from 'vitest';
 import { createInitialState, reducer, type Action } from './reducer';

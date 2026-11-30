@@ -1,4 +1,4 @@
-// Browser regression checks for the fixes in docs/FIXES-PROMPT.md.
+// Browser regression checks for the fixes from user testing.
 // Usage: start the app, then  node e2e/regression-checks.cjs [baseUrl]
 const { chromium } = require('playwright');
 const BASE = process.argv[2] || 'http://127.0.0.1:5173';

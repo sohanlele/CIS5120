@@ -5,11 +5,7 @@ A working React + TypeScript + Vite implementation of the Figma page **“hi-fi 
 tour, reviews the recording by room, and compares two finished tours. Everything runs in the browser; data is
 saved in `localStorage`. The live tour and the recording use the team's real 34-second walkthrough video.
 
-> The original implementation prompt is kept in [`docs/PROMPT.md`](docs/PROMPT.md); the follow-up fix list from
-> user testing is in [`docs/FIXES-PROMPT.md`](docs/FIXES-PROMPT.md), and the navigation / saved-data / schedule
-> round is in [`docs/NAVIGATION-PROMPT.md`](docs/NAVIGATION-PROMPT.md), and connecting the real walkthrough video is in
-> [`docs/WALKTHROUGH-PROMPT.md`](docs/WALKTHROUGH-PROMPT.md). The renter in the sample data is **Justin**;
-> the guide is **Aisha**.
+> The renter in the sample data is **Justin**; the guide is **Aisha**.
 
 ## Run it
 
@@ -30,9 +26,9 @@ Browser checks (Playwright + Chromium) need the app running in another terminal:
 ```bash
 npm run test:e2e -- http://localhost:5173   # all four suites below, one after another
 npm run test:browser -- <url>               # main flow (e2e/browser-checks.cjs)
-npm run test:regressions -- <url>           # fixes from docs/FIXES-PROMPT.md
-npm run test:navigation -- <url>            # My tours, Shortlist, schedules (docs/NAVIGATION-PROMPT.md)
-npm run test:walkthrough -- <url>           # the real video, plan, answers, legacy saves (docs/WALKTHROUGH-PROMPT.md)
+npm run test:regressions -- <url>           # fixes from user testing
+npm run test:navigation -- <url>            # My tours, Shortlist, schedules
+npm run test:walkthrough -- <url>           # the real video, plan, answers, legacy saves
 ```
 
 Routes worth knowing:
@@ -65,7 +61,6 @@ src/pages/         one folder or file per screen (apartment, plan, live, review,
 src/styles/        design tokens from Figma, base layout, components, screens
 e2e/               Playwright browser checks (run-all.cjs runs every suite)
 scripts/           prepare-walkthrough.sh (crop + frames from the original video), make-standin-video.sh (legacy clip)
-docs/              the prompts this was built from (PROMPT, FIXES-PROMPT, NAVIGATION-PROMPT, WALKTHROUGH-PROMPT)
 ```
 
 ## What is implemented
@@ -296,7 +291,7 @@ so `npm run browsers:install` had nothing to download.)
 ## AI code attribution
 
 This codebase was written by **Claude (Anthropic), via Claude Code**, from the group’s Figma design and the
-prompts in `docs/PROMPT.md`, `docs/FIXES-PROMPT.md`, `docs/NAVIGATION-PROMPT.md` and `docs/WALKTHROUGH-PROMPT.md`.
+group's written prompts (an initial build, then rounds of fixes from user testing, navigation, and the real walkthrough video).
 Design tokens, icon paths, the original floor plan geometry, copy and sample photos were extracted from the
 Figma file with read-only Figma MCP calls; the Figma file was not modified. The walkthrough video was filmed by
 the team; Claude cropped and re-encoded it and extracted frames with ffmpeg (`scripts/prepare-walkthrough.sh`),

@@ -1,4 +1,4 @@
-// Regression tests for docs/NAVIGATION-PROMPT.md: several saved tours, per-tour schedules, Shortlist.
+// Regression tests for several saved tours, per-tour schedules, Shortlist.
 import { describe, expect, it } from 'vitest';
 import { createInitialState, reducer, type Action } from './reducer';
 import { questionsForTour, recordedLabel, tourPath, toursFor, tourSlot } from './selectors';

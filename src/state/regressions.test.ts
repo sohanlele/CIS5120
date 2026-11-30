@@ -1,4 +1,4 @@
-// Regression tests for the issues found in user testing (docs/FIXES-PROMPT.md).
+// Regression tests for the issues found in user testing.
 import { describe, expect, it } from 'vitest';
 import { createInitialState, reducer, type Action } from './reducer';
 import { compareRows, countQuestions, questionsForTour } from './selectors';

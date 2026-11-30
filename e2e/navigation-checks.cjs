@@ -1,4 +1,4 @@
-// Browser checks for docs/NAVIGATION-PROMPT.md: My tours, Shortlist, per-tour schedules.
+// Browser checks for My tours, Shortlist, per-tour schedules.
 // Usage: start the app, then  node e2e/navigation-checks.cjs [baseUrl]
 const { chromium } = require('playwright');
 const BASE = process.argv[2] || 'http://127.0.0.1:5173';
