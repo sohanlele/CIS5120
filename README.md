@@ -49,7 +49,7 @@ Routes worth knowing:
 | `/tours/:id/ended` | Tour ended early (E1) |
 | `/tours/:id/review` · `/room/:room` · `/moment/q|o/:id` | Recorded tour by room (R1–R5, R3*) |
 | `/compare` · `/compare/view` · `/evidence/:id` | Compare tours (C1, C2, EA, EB1, EB2) |
-| `/hello-world`, `/hello-styles` | Assignment technical checks (not linked from the main flow) |
+| `/hello-world`, `/hello-styles` | Assignment technical checks — linked from the demo controls strip at the bottom of every page |
 
 **Reset demo** (bottom “Demo controls” strip, with confirmation) restores the original sample data. Ordinary
 navigation and refresh never reset anything.
@@ -244,7 +244,7 @@ stills labelled “View photo” / “View still” and says there is no video f
 
 | Technical requirement | Where it works |
 | --- | --- |
-| Hello world | `/hello-world` |
+| Hello world | `/hello-world` (demo strip → Hello world) |
 | Hello styles | `/hello-styles` – all text styles, colors, 41 icons, buttons, status/source treatments |
 | Tour video & playback (live vs recorded, pause/seek, prerecorded simulation) | The team's real walkthrough (34.52 s, no audio) in both. Live: `/tours/:id/live` (LIVE chip, “Demo simulation · prerecorded walkthrough”, feed pauses while a question is written). Recorded: moment view with play/pause, speed, scrub, room timeline that follows the video including returns to rooms |
 | Floor plan & sticky notes (pin to spots, point at video → sticky, keep room/location/timestamp, survives resize) | Approximate layout of the filmed spaces; live “Look here” → “Save as question”; data in `Question.plan / roomId / spotLabel / video`; pointer positions are fractions of the visible picture, so they survive resizes (checked at 1280×800, 1440×900) |
@@ -277,7 +277,7 @@ so `npm run browsers:install` had nothing to download.)
   the composer keeping it paused and saving resuming it with the pointer's timestamp, live questions, resize, focus switching, answers, observation, leaving, finishing,
   review totals, comparison, recorded playback (tap moment 0:09.5, Bedroom segment 0:23, 9 room segments, no
   Bathroom, seeking capped at 34.52), follow-ups, missing media, reset.
-- `npm run test:regressions` → 45/45 (`e2e/regression-checks.cjs`): earlier fixes re-checked with the new
+- `npm run test:regressions` → 48/48 (`e2e/regression-checks.cjs`): earlier fixes re-checked with the new
   footage — answer → end early → refresh → reopen answer, photo and recording; seeking and playback stop at the
   cutoff; comparison moments (0:09 tap, live question) and back; Audio vs. the real `muted` state; plan
   warnings; every control reachable above the demo strip at 1280×800 and 1440×900.

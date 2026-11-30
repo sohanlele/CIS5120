@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useStore } from '../state/useStore';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Icon } from './Icon';
@@ -29,6 +29,14 @@ export function DemoBar({ children }: { children?: ReactNode }) {
   return (
     <div ref={ref} className="demo-bar" role="region" aria-label="Demo controls (not part of the product)" data-testid="demo-bar">
       {children}
+      <nav className="demo-links" aria-label="Assignment checks">
+        <NavLink to="/hello-world" className="demo-link">
+          Hello world
+        </NavLink>
+        <NavLink to="/hello-styles" className="demo-link">
+          Hello styles
+        </NavLink>
+      </nav>
       <ResetDemoButton />
     </div>
   );

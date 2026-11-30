@@ -308,6 +308,15 @@ async function controlsReachable(page) {
   check('/hello-world still works', (await page.textContent('h1')) === 'Hello world');
   await page.goto(BASE + '/hello-styles');
   check('/hello-styles still works', (await page.locator('.icon-grid svg').count()) === 41);
+  // both pages are reachable by clicking inside the app, and lead back into it
+  const appears = (loc) => loc.first().waitFor({ timeout: 5000 }).then(() => true, () => false);
+  await page.goto(BASE + '/');
+  await page.getByTestId('demo-bar').getByRole('link', { name: 'Hello world' }).click();
+  check('demo strip opens Hello world', await appears(page.locator('h1', { hasText: /^Hello world$/ })));
+  await page.getByTestId('demo-bar').getByRole('link', { name: 'Hello styles' }).click();
+  check('demo strip opens Hello styles', (await appears(page.locator('.icon-grid'))) && (await page.locator('.icon-grid svg').count()) === 41);
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'My tours' }).click();
+  check('Hello pages lead back into the app', await appears(page.locator('h1', { hasText: 'My tours' })));
 
   check('no uncaught page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close();
