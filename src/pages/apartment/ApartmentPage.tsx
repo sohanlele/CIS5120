@@ -45,7 +45,7 @@ export function ApartmentPage() {
   return (
     <>
       <TopNav active="find" />
-      <main className="page">
+      <main className="page theme-beige">
 
         <div className="two-col listing-layout">
           <div className="col gap20">

@@ -9,7 +9,7 @@ export function TopNav({ active }: { active?: Section }) {
   const cls = (section: Section) => `navitem ${active === section ? 'active' : ''}`;
 
   return (
-    <header className="topnav">
+    <header className="topnav theme-beige">
       <Wordmark />
       <nav aria-label="Main">
         <NavLink to="/" className={cls('find')} end>

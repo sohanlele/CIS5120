@@ -8,6 +8,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/screens.css';
+import './styles/theme-beige.css';
 import App from './App.tsx';
 
 // Hosted previews only pass a plain "#name" through their links, so "#hello-world" opens "#/hello-world".

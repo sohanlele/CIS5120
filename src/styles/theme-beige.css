@@ -1,0 +1,66 @@
+/* Visual refresh round 3 — "beige and dark grey" (Hostinger website color schemes example).
+   First pass is scoped to the navbar (.topnav.theme-beige) and the listing page (main.theme-beige),
+   so other screens keep their current styling until this is reviewed. Status colours and the
+   renter sticky-note yellow are not overridden here. */
+
+:root {
+  --beige: #ddd0c8;
+  --dark-gray: #323232;
+  --dark-gray-hover: #222222;
+  --warm-white: #f8f5f2;
+  --warm-text-2: #66605c;
+  --warm-text-on-beige: #55504c; /* #66605C is 4.1:1 on beige; this is 5.3:1 */
+  --warm-border: #d8d0ca;
+}
+
+.theme-beige {
+  --bg: var(--warm-white);
+  --surface: #ffffff;
+  --surface-muted: #f3efeb;
+  --border: var(--warm-border);
+  --border-strong: #c9bfb7;
+  --control-border: #8c847e;
+
+  --text-1: var(--dark-gray);
+  --text-2: var(--warm-text-2);
+  --text-3: var(--warm-text-2);
+
+  /* actions: dark grey, selected = beige fill + dark grey border */
+  --action: var(--dark-gray);
+  --action-hover: var(--dark-gray-hover);
+  --action-50: var(--beige);
+  --focus: var(--dark-gray);
+
+  /* no clay or navy on this page: accents fall back to dark grey on beige */
+  --clay: var(--dark-gray);
+  --clay-ink: var(--dark-gray);
+  --clay-50: var(--beige);
+  --guide: var(--dark-gray);
+  --guide-50: #f3efeb;
+}
+
+/* page background behind the listing */
+body:has(main.theme-beige) { background: var(--warm-white); }
+
+/* navbar */
+.topnav.theme-beige { background: var(--beige); border-bottom-color: #cdbfb6; color: var(--dark-gray); }
+.topnav.theme-beige .wordmark,
+.topnav.theme-beige .wordmark span { color: var(--dark-gray); }
+.topnav.theme-beige .navitem { color: var(--dark-gray); font-weight: 500; }
+.topnav.theme-beige a.navitem:hover { color: var(--dark-gray); border-bottom-color: rgba(50, 50, 50, 0.35); }
+.topnav.theme-beige .navitem.active { color: var(--dark-gray); border-bottom-color: var(--dark-gray); font-weight: 600; }
+.topnav.theme-beige .avatar { background: var(--warm-white); color: var(--dark-gray); }
+.topnav.theme-beige :focus-visible { outline-color: var(--dark-gray); outline-offset: -2px; }
+
+/* listing: the planning panel is clearly beige, its button stays dark grey */
+.theme-beige .plan-cta { background: var(--beige); border-left: 0; --text-2: var(--warm-text-on-beige); }
+.theme-beige .plan-cta .plan-thumb { box-shadow: 0 0 0 1px #cdbfb6; }
+
+/* time slots: unselected white + subtle border; selected beige fill + dark grey border + checkmark */
+.theme-beige .slot.secondary { background: var(--surface); border-color: var(--border); color: var(--text-1); }
+.theme-beige .slot.secondary:hover:not(:disabled) { background: var(--surface-muted); border-color: var(--border-strong); }
+.theme-beige .slot.toggled { background: var(--beige); border-color: var(--dark-gray); color: var(--dark-gray); }
+
+/* secondary buttons: white, dark grey text, subtle border */
+.theme-beige .btn.secondary { background: var(--surface); border-color: var(--border-strong); color: var(--dark-gray); }
+.theme-beige .btn.secondary:hover:not(:disabled) { background: var(--surface-muted); border-color: var(--warm-text-2); }
