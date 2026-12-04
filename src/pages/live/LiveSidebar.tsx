@@ -41,7 +41,7 @@ export function LiveSidebar({ tour, questions, observations, currentRoom, active
       <section className="card pad">
         <div className="row section-title">
           <h2 className="t-h3 grow">Floor plan</h2>
-          <span className="chip checked" data-testid="current-room">
+          <span className="chip guide" data-testid="current-room">
             <span className="avatar xs">{GUIDE.initials}</span> {GUIDE.firstName} is in: {roomName(currentRoom)}
           </span>
         </div>
@@ -66,7 +66,7 @@ export function LiveSidebar({ tour, questions, observations, currentRoom, active
               roomId: currentRoom,
               tone: 'current',
               tag: (
-                <span className="chip solid">
+                <span className="chip guide-solid">
                   <Icon name="user" size={12} /> Room set by {GUIDE.firstName}
                 </span>
               ),

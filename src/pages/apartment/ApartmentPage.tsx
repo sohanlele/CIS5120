@@ -105,9 +105,7 @@ export function ApartmentPage() {
             {apt.sections.map((section) => (
               <section key={section.title} className="card listing-section">
                 <h2 className="t-h2 row">
-                  <span className="teal">
-                    <Icon name={section.icon} size={20} />
-                  </span>
+                  <Icon name={section.icon} size={20} />
                   {section.title}
                 </h2>
                 {section.rows.map((row) => {

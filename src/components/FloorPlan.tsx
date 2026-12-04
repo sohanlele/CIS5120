@@ -17,7 +17,7 @@ export type PlanPin = {
   onClick?: () => void;
 };
 export type PlanMarker = { id: string; plan: Point; label: string; onClick?: () => void };
-export type RoomHighlight = { roomId: string; tone: 'current' | 'selected' | 'rose' | 'muted'; tag?: ReactNode };
+export type RoomHighlight = { roomId: string; tone: 'current' | 'selected' | 'attention' | 'muted'; tag?: ReactNode };
 export type PlanAnchor = { key: string; plan: Point; node: ReactNode };
 
 type Props = {

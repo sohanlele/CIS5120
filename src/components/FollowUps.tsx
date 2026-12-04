@@ -15,7 +15,7 @@ export function FollowUpList({ followUps }: { followUps: FollowUp[] }) {
     <>
       {followUps.map((f) => (
         <div key={f.id} className="bubble followup col gap4" data-testid="followup">
-          <span className="t-caption-strong row gap4 amber">
+          <span className="t-caption-strong row gap4 warn">
             <Icon name="clock" size={13} />
             {f.kind === 'request'
               ? `Follow-up sent · waiting for ${GUIDE.firstName}`

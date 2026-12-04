@@ -1,49 +1,63 @@
-/* Paint and text styles from the Figma style guide (hi-fi iteration 3 - renter only). */
+/* Semantic design tokens — visual-refresh branch (docs/VISUAL-REFRESH-PROMPT.md).
+   Mostly white and charcoal; yellow only marks renter questions; slate blue marks the guide's annotations. */
 :root {
-  --bg: #faf8f5;
+  /* surfaces and text */
+  --bg: #f7f7f5;
   --surface: #ffffff;
-  --surface-muted: #f3f0ea;
-  --border: #e6e0d6;
-  --border-strong: #cdc5b8;
+  --surface-muted: #f0f1ee;
+  --border: #dde0da;
+  --border-strong: #c3c7c0;
+  --control-border: #8a8e88; /* inputs: 3.3:1 against white */
 
-  --text-1: #1c2024;
-  --text-2: #545b64;
-  --text-3: #7e848c;
+  --text-1: #202320;
+  --text-2: #626661;
+  --text-3: #676b66;
 
-  --teal-700: #0a625c;
-  --teal-600: #0e7c74;
-  --teal-100: #cde8e4;
-  --teal-50: #eaf5f3;
+  /* actions (charcoal) */
+  --action: #252823;
+  --action-hover: #393e36;
+  --action-ink: #ffffff;
+  --focus: #4f6b8a;
 
-  --sticky: #fff0a6;
-  --sticky-border: #e2c759;
-  --sticky-ink: #5c4b00;
+  /* renter questions: sticky notes and pins */
+  --sticky: #fff1a8;
+  --sticky-border: #d6be5a;
+  --sticky-ink: #463d18;
 
-  --amber-50: #fff4d9;
-  --amber-700: #7a5200;
-  --rose-50: #fbede9;
-  --rose-700: #a23e2e;
-  --slate-50: #eef1f5;
-  --slate-700: #445060;
+  /* guide (Aisha) annotations */
+  --guide: #40566e;
+  --guide-50: #edf1f5;
+  --guide-tint: rgba(64, 86, 110, 0.12);
 
+  /* status */
+  --ok: #245c43;
+  --ok-50: #eaf3ec;
+  --warn: #805315;
+  --warn-50: #fbf2dd;
+  --pending: #626661;
+  --pending-50: #f0f1ee;
+  --danger: #b42318;
+  --danger-50: #fdeceb;
+
+  /* map on the listing */
   --map-land: #eef0e9;
   --map-water: #cfe2e6;
   --map-park: #dce8d3;
   --map-road: #ffffff;
 
-  --demo: #1c2024;
-  --radius: 12px;
-  --radius-sm: 8px;
+  --demo: #202320;
+  --radius: 8px;
+  --radius-sm: 6px;
 
-  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-display: 'Inter', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
   color-scheme: light;
 }
 
-.t-display { font: 800 34px/42px var(--font-display); letter-spacing: -0.01em; margin: 0; }
-.t-h1 { font: 700 26px/34px var(--font-display); letter-spacing: -0.01em; margin: 0; }
-.t-h2 { font: 700 20px/28px var(--font-display); letter-spacing: -0.01em; margin: 0; }
-.t-h3 { font: 600 16px/24px var(--font-display); letter-spacing: -0.01em; margin: 0; }
+.t-display { font: 600 30px/38px var(--font-display); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.t-h1 { font: 600 30px/38px var(--font-display); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.t-h2 { font: 600 20px/28px var(--font-display); letter-spacing: -0.005em; margin: 0; }
+.t-h3 { font: 600 16px/24px var(--font-display); margin: 0; }
 .t-body-l { font: 400 16px/24px var(--font-body); }
 .t-body { font: 400 14px/21px var(--font-body); }
 .t-body-strong { font: 600 14px/21px var(--font-body); }

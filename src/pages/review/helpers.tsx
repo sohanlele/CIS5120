@@ -18,11 +18,11 @@ function planTagText(r: RoomSummary) {
   return counts.length ? counts.join(' · ') : `Note from ${GUIDE.firstName}`;
 }
 
-/** Room fills on the review plan: rose if something is unresolved, teal if all answered. */
+/** Room fills on the review plan: amber if something is unresolved, outlined if all answered. */
 export function roomHighlights(rooms: RoomSummary[]): RoomHighlight[] {
   return rooms.map((r) => {
     const unresolved = r.counts.couldntVerify + r.counts.notAnswered > 0;
-    const tone = unresolved ? 'rose' : r.counts.answered ? 'selected' : 'muted';
+    const tone = unresolved ? 'attention' : r.counts.answered ? 'selected' : 'muted';
     const chipClass = unresolved ? 'couldnt_verify' : r.counts.answered ? 'answered' : 'listing';
     return {
       roomId: r.roomId,

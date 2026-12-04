@@ -10,10 +10,9 @@ import { DemoBar } from '../components/DemoControls';
 // Assignment check: every text style, color and icon from the style guide, plus buttons and request statuses.
 
 const TEXT_STYLES = [
-  ['Display', 't-display', 'Plus Jakarta Sans ExtraBold 34/42'],
-  ['Heading 1', 't-h1', 'Plus Jakarta Sans Bold 26/34'],
-  ['Heading 2', 't-h2', 'Plus Jakarta Sans Bold 20/28'],
-  ['Heading 3', 't-h3', 'Plus Jakarta Sans SemiBold 16/24'],
+  ['Page title', 't-h1', 'Inter SemiBold 30/38'],
+  ['Section heading', 't-h2', 'Inter SemiBold 20/28'],
+  ['Subheading', 't-h3', 'Inter SemiBold 16/24'],
   ['Body L', 't-body-l', 'Inter Regular 16/24'],
   ['Body', 't-body', 'Inter Regular 14/21'],
   ['Body strong', 't-body-strong', 'Inter SemiBold 14/21'],
@@ -22,32 +21,53 @@ const TEXT_STYLES = [
   ['Caption strong', 't-caption-strong', 'Inter SemiBold 12/16'],
 ];
 
-const COLORS = [
-  ['Background', '--bg'],
-  ['Surface', '--surface'],
-  ['Surface muted', '--surface-muted'],
-  ['Border', '--border'],
-  ['Border strong', '--border-strong'],
-  ['Text primary', '--text-1'],
-  ['Text secondary', '--text-2'],
-  ['Text tertiary', '--text-3'],
-  ['Teal 700', '--teal-700'],
-  ['Teal 600', '--teal-600'],
-  ['Teal 100', '--teal-100'],
-  ['Teal 50', '--teal-50'],
-  ['Sticky', '--sticky'],
-  ['Sticky border', '--sticky-border'],
-  ['Sticky ink', '--sticky-ink'],
-  ['Amber 50', '--amber-50'],
-  ['Amber 700', '--amber-700'],
-  ['Rose 50', '--rose-50'],
-  ['Rose 700', '--rose-700'],
-  ['Slate 50', '--slate-50'],
-  ['Slate 700', '--slate-700'],
-  ['Map land', '--map-land'],
-  ['Map water', '--map-water'],
-  ['Map park', '--map-park'],
-  ['Map road', '--map-road'],
+const COLOR_GROUPS: [string, [string, string][]][] = [
+  [
+    'Surfaces and text',
+    [
+      ['Page background', '--bg'],
+      ['Surface', '--surface'],
+      ['Secondary surface', '--surface-muted'],
+      ['Border', '--border'],
+      ['Border strong', '--border-strong'],
+      ['Text primary', '--text-1'],
+      ['Text secondary', '--text-2'],
+    ],
+  ],
+  [
+    'Actions',
+    [
+      ['Primary button', '--action'],
+      ['Primary hover', '--action-hover'],
+      ['Focus outline', '--focus'],
+    ],
+  ],
+  [
+    'Renter sticky notes',
+    [
+      ['Sticky', '--sticky'],
+      ['Sticky border', '--sticky-border'],
+      ['Sticky ink', '--sticky-ink'],
+    ],
+  ],
+  [
+    'Guide annotations',
+    [
+      ['Guide accent', '--guide'],
+      ['Guide pale', '--guide-50'],
+    ],
+  ],
+  [
+    'Status',
+    [
+      ['Answered', '--ok'],
+      ['Answered pale', '--ok-50'],
+      ['Checking / couldn’t verify', '--warn'],
+      ['Checking pale', '--warn-50'],
+      ['Pending', '--pending'],
+      ['Error and live only', '--danger'],
+    ],
+  ],
 ];
 
 const STATUSES: QuestionStatus[] = ['to_check', 'checking', 'answered', 'couldnt_verify', 'not_answered'];
@@ -60,7 +80,7 @@ export function HelloStyles() {
     <main className="page col gap24">
       <div>
         <h1 className="t-h1">Hello styles</h1>
-        <p className="t-body muted">Every style from the NearBy style guide (Figma “hi-fi iteration 3 - renter only” · Style guide frame).</p>
+        <p className="t-body muted">Visual-refresh styles: white and charcoal, yellow for renter questions, slate blue for the guide’s annotations.</p>
       </div>
 
       <section className="card pad col gap12">
@@ -75,17 +95,22 @@ export function HelloStyles() {
         ))}
       </section>
 
-      <section className="card pad col gap12">
+      <section className="card pad col gap16">
         <h2 className="t-h2">Colors</h2>
-        <div className="swatches">
-          {COLORS.map(([name, token]) => (
-            <div key={name} className="col gap4">
-              <div className="swatch" style={{ background: `var(${token})` }} />
-              <span className="t-caption-strong">{name}</span>
-              <span className="t-caption muted">{rootStyle.getPropertyValue(token).trim().toUpperCase()}</span>
+        {COLOR_GROUPS.map(([group, colors]) => (
+          <div key={group} className="col gap8">
+            <h3 className="t-h3">{group}</h3>
+            <div className="swatches">
+              {colors.map(([name, token]) => (
+                <div key={name} className="col gap4">
+                  <div className="swatch" style={{ background: `var(${token})` }} />
+                  <span className="t-caption-strong">{name}</span>
+                  <span className="t-caption muted">{rootStyle.getPropertyValue(token).trim().toUpperCase()}</span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </section>
 
       <section className="card pad col gap12">
@@ -152,10 +177,60 @@ export function HelloStyles() {
           <span className="chip live">LIVE</span>
           <span className="chip recorded">Recorded</span>
         </div>
-        <h3 className="t-h3">Sticky note</h3>
-        <div className="plan-note">
-          <div className="t-caption-strong">3 · Kitchen · sink</div>
-          Can you check the water pressure?
+        <h3 className="t-h3">Renter sticky note and guide annotation</h3>
+        <div className="row top gap16 wrap-items">
+          <div className="plan-note">
+            <div className="t-caption-strong">3 · Kitchen · sink</div>
+            Can you check the water pressure?
+          </div>
+          <span className="video-note static">
+            <ObservationMarker />
+            <span className="col">
+              <span className="note-kicker">Added by Aisha · 00:15</span>
+              Stacked washer and dryer in the closet
+            </span>
+          </span>
+          <div className="bubble guide">
+            <div className="t-caption-strong guide-ink">Aisha · 10:00 AM</div>
+            <div className="t-body">Yes — mounted above the stove.</div>
+          </div>
+        </div>
+      </section>
+
+      <section className="card pad col gap12">
+        <h2 className="t-h2">Review summary</h2>
+        <div className="stat-tiles" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+          <div className="stat-tile answered">
+            <span className="row gap4 t-h2">
+              <Icon name="check-circle" size={18} /> 2
+            </span>
+            <span className="t-caption-strong">Answered</span>
+          </div>
+          <div className="stat-tile couldnt_verify">
+            <span className="row gap4 t-h2">
+              <Icon name="alert" size={18} /> 1
+            </span>
+            <span className="t-caption-strong">Couldn’t verify</span>
+          </div>
+          <div className="stat-tile not_answered">
+            <span className="row gap4 t-h2">
+              <Icon name="help" size={18} /> 1
+            </span>
+            <span className="t-caption-strong">Not answered</span>
+          </div>
+        </div>
+        <div className="col gap8 attention has-items">
+          <div className="t-h3 row">
+            <Icon name="alert" size={18} /> Needs attention · 1
+          </div>
+          <div className="attention-item row top">
+            <PinBadge n={3} status="couldnt_verify" inline />
+            <span className="grow">
+              <span className="t-caption muted block">Kitchen · sink</span>
+              <span className="t-body-strong block">Can you check the water pressure?</span>
+            </span>
+            <StatusChip status="couldnt_verify" />
+          </div>
         </div>
       </section>
     </main>

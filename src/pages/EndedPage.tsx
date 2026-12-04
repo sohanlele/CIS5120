@@ -98,8 +98,8 @@ export function EndedPage() {
                       {q.source === 'live' && ' · asked live'}
                     </span>
                     <span className="t-body wrap block">{q.text}</span>
-                    {q.answer && <span className="t-caption teal block">{q.answer.shortText}</span>}
-                    {q.status === 'couldnt_verify' && <span className="t-caption rose block">{q.reason}</span>}
+                    {q.answer && <span className="t-caption ok block">{q.answer.shortText}</span>}
+                    {q.status === 'couldnt_verify' && <span className="t-caption warn block">{q.reason}</span>}
                   </span>
                   <StatusChip status={q.status} />
                 </button>

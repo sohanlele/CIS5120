@@ -7,6 +7,11 @@ saved in `localStorage`. The live tour and the recording use the team's real 34-
 
 > The renter in the sample data is **Justin**; the guide is **Aisha**.
 
+> **`visual-refresh` branch.** A styling-only alternative to `main` (white and charcoal, yellow only for renter
+> questions, slate blue for the guide's annotations, Inter throughout). Same layouts, features, copy and
+> interactions. It saves to its own `localStorage` key, so it never touches `main`'s saved tours. The prompt is
+> in [`docs/VISUAL-REFRESH-PROMPT.md`](docs/VISUAL-REFRESH-PROMPT.md).
+
 ## Run it
 
 From a fresh checkout (Node 20+):
@@ -147,7 +152,7 @@ scripts/           prepare-walkthrough.sh (crop + frames from the original video
   The walkthrough has no audio track; the control's tooltip and accessible description say so, and no sound
   was added.
   “Mic” is simulated (no call, no microphone access) and says so in its tooltip and accessible description.
-- **Persistence** – one state object in `localStorage` (`nearby-demo-state`), seeded only on first use. The
+- **Persistence** – one state object in `localStorage` (`nearby-visual-refresh-state` on this branch; `main` uses `nearby-demo-state`), seeded only on first use. The
   renter's name is never stored, so sessions saved under the old name show Justin without a reset; older saves
   are filled in with any new fields on load. **Recordings are versioned:** a tour stores which recording it
   belongs to (`Tour.mediaId`). Tours saved before the walkthrough was added keep `tour-a-recording` — the old
@@ -299,3 +304,7 @@ the team; Claude cropped and re-encoded it and extracted frames with ffmpeg (`sc
 and drew the approximate layout from what the video shows. The legacy stand-in video was generated with ffmpeg
 from the Figma photos. The group owns all product and design decisions; review the code before
 submitting it as part of the assignment.
+
+On the `visual-refresh` branch, Claude also restyled the app (tokens, shared component styles, floor-plan drawing
+colours and the Hello styles page) from the prompt in `docs/VISUAL-REFRESH-PROMPT.md`; the design direction is the
+group's.

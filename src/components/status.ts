@@ -13,7 +13,7 @@ export const STATUS: Record<QuestionStatus, { label: string; icon: IconName }> =
 export const TOUR_STAGE: Record<TourStage, { className: string; icon: IconName; label: string }> = {
   planning: { className: 'not_asked', icon: 'note', label: 'Draft · not requested yet' },
   requested: { className: 'checking', icon: 'clock', label: 'Requested · awaiting confirmation' },
-  live: { className: 'couldnt_verify', icon: 'play', label: 'Live tour in progress' },
+  live: { className: 'live-progress', icon: 'play', label: 'Live tour in progress' },
   ended_early: { className: 'not_answered', icon: 'alert', label: 'Tour ended early' },
   completed: { className: 'checked', icon: 'check-circle', label: 'Tour completed' },
 };

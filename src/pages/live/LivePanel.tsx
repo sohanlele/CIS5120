@@ -106,7 +106,7 @@ function DirectTheTour() {
 function AnswerNotice({ question: q, onOpen, onDismiss }: { question: Question; onOpen: () => void; onDismiss: () => void }) {
   const answered = q.status === 'answered';
   return (
-    <div className={`card row gap12 notice ${answered ? '' : 'rose'}`} role="status" data-testid="answer-notice">
+    <div className={`card row gap12 notice ${answered ? '' : 'warn'}`} role="status" data-testid="answer-notice">
       <Icon name={answered ? 'bell' : 'alert'} size={18} />
       <div className="grow">
         <div className="t-body-strong">
@@ -199,8 +199,8 @@ function QuestionThread({ question: q, time, onFocus, onCancelFocus, onOpenEvide
 
       {q.status === 'couldnt_verify' && (
         <>
-          <div className="bubble rose">
-            <div className="t-caption-strong rose">{GUIDE.firstName} couldn’t verify this</div>
+          <div className="bubble warn">
+            <div className="t-caption-strong warn">{GUIDE.firstName} couldn’t verify this</div>
             <div className="t-body">{q.reason}</div>
           </div>
           <FollowUpList followUps={q.followUps} />
@@ -212,7 +212,7 @@ function QuestionThread({ question: q, time, onFocus, onCancelFocus, onOpenEvide
         <div className="row top gap16">
           <div className="col gap8 grow">
             <div className="bubble guide">
-              <div className="t-caption-strong teal">
+              <div className="t-caption-strong guide-ink">
                 {GUIDE.firstName} · {q.answer.at}
               </div>
               <div className="t-body">{q.answer.text}</div>

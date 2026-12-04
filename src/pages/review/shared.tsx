@@ -114,7 +114,7 @@ export function ReviewQuestionCard({ question: q, tour, detailed, onOpenEvidence
 
       {q.answer && (
         <div className="bubble guide">
-          <div className="t-caption-strong teal">
+          <div className="t-caption-strong guide-ink">
             {GUIDE.firstName} · {q.answer.at}
           </div>
           <div className="t-body">{q.answer.text}</div>
@@ -188,7 +188,7 @@ export function ReviewObservationCard({ observation: o, detailed, onOpenEvidence
           </button>
         )}
         <div className="col gap4 grow">
-          <div className="t-caption-strong teal">
+          <div className="t-caption-strong guide-ink">
             {GUIDE.firstName} · {formatTime(o.video.time)}
           </div>
           <p className="t-body">{o.detail}</p>

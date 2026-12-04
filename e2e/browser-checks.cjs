@@ -4,7 +4,7 @@
 // Every check prints PASS/FAIL; the process exits non-zero if any check fails.
 const { chromium } = require('playwright');
 const BASE = process.argv[2] || 'http://127.0.0.1:5173';
-const KEY = 'nearby-demo-state';
+const KEY = 'nearby-visual-refresh-state';
 const A = 'tour-baltimore-1';
 const results = [];
 const check = (name, ok, detail = '') => {
@@ -66,7 +66,7 @@ async function seekLive(page, t) {
   check('/hello-world shows "Hello world"', (await page.textContent('h1')) === 'Hello world');
   await page.goto(BASE + '/hello-styles');
   const iconCount = await page.locator('section:has(h2:text("Icons")) svg').count();
-  check('/hello-styles lists type, colors, 41 icons, buttons, statuses', iconCount === 41 && (await page.getByText('Couldn’t verify').count()) > 0 && (await page.getByText('Display · Plus Jakarta Sans').count()) === 1, `${iconCount} icons`);
+  check('/hello-styles lists type, colors, 41 icons, buttons, statuses', iconCount === 41 && (await page.getByText('Couldn’t verify').count()) > 0 && (await page.getByText('Page title · Inter SemiBold 30/38').count()) === 1 && (await page.getByText('Plus Jakarta').count()) === 0, `${iconCount} icons`);
 
   // ── plan editor ──────────────────────────────────────────────────────────
   await fresh(page);

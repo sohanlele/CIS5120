@@ -172,7 +172,7 @@ export function ReviewOverview() {
                   const sources = [hasPhoto && 'photo', hasStill && 'still', q.answer?.moment && `moment ${formatTime(q.answer.moment.time)}`].filter(Boolean).join(' + ');
                   return (
                     <button key={q.id} type="button" className="plain-btn row top" onClick={() => openQuestion(q)}>
-                      <span className="teal">
+                      <span className="ok">
                         <Icon name="check-circle" />
                       </span>
                       <span>
@@ -182,7 +182,7 @@ export function ReviewOverview() {
                         <span className="t-caption muted">
                           {q.answer?.shortText} ({sources})
                         </span>
-                        {q.followUps.length > 0 && <span className="t-caption amber block">Follow-up sent · waiting for {GUIDE.firstName}</span>}
+                        {q.followUps.length > 0 && <span className="t-caption warn block">Follow-up sent · waiting for {GUIDE.firstName}</span>}
                       </span>
                     </button>
                   );
