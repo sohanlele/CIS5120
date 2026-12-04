@@ -20,7 +20,7 @@ From a fresh checkout (Node 20+):
 npm ci                   # exact versions from package-lock.json, including Playwright
 npm run browsers:install # = npx playwright install chromium — one-time download of the test browser
 npm run dev              # http://localhost:5173
-npm test                 # Vitest – state, derived counts, persistence, walkthrough data, older saves (50 tests)
+npm test                 # Vitest – state, derived counts, persistence, walkthrough data, older saves, search (69 tests)
 npm run lint             # oxlint
 npm run build            # type-check + production build into dist/
 npm run preview          # serve the production build on http://localhost:4173
@@ -29,11 +29,12 @@ npm run preview          # serve the production build on http://localhost:4173
 Browser checks (Playwright + Chromium) need the app running in another terminal:
 
 ```bash
-npm run test:e2e -- http://localhost:5173   # all four suites below, one after another
+npm run test:e2e -- http://localhost:5173   # all five suites below, one after another
 npm run test:browser -- <url>               # main flow (e2e/browser-checks.cjs)
 npm run test:regressions -- <url>           # fixes from user testing
 npm run test:navigation -- <url>            # My tours, Shortlist, schedules
 npm run test:walkthrough -- <url>           # the real video, plan, answers, older saves
+npm run test:search -- <url>                # Find a place: sample-listing search
 ```
 
 Routes worth knowing:
@@ -41,6 +42,7 @@ Routes worth knowing:
 | Route | Screen (Figma frame) |
 | --- | --- |
 | `/` | Apartment + guide + request a tour (3) |
+| `/search?q=…` | Find a place — search the sample listings; the query is kept in the URL |
 | `/tours` | My tours — every saved tour, newest first |
 | `/shortlist` | Shortlist — saved apartments with links to their tours |
 | `/tours/:id/plan` | Plan your tour on the floor plan (P1–P5, P3b) |
@@ -152,7 +154,7 @@ scripts/           prepare-walkthrough.sh (crop + frames from the original video
   The walkthrough has no audio track; the control's tooltip and accessible description say so, and no sound
   was added.
   “Mic” is simulated (no call, no microphone access) and says so in its tooltip and accessible description.
-- **Persistence** – one state object in `localStorage` (`nearby-demo-state`), seeded only on first use. The
+- **Persistence** – one state object in `localStorage` (`nearby-visual-refresh-state` on the `visual-refresh` branch; `main` uses `nearby-demo-state`), seeded only on first use. The
   renter's name is never stored, so sessions saved under the old name show Justin without a reset; older saves
   are filled in with any new fields on load. A tour stores which recording it belongs to (`Tour.mediaId`); every
   tour uses the walkthrough (`tour-a-walkthrough-v2`). An early prototype used a stand-in clip built from the
@@ -215,7 +217,14 @@ stills labelled “View photo” / “View still” and says there is no video f
    two questions the team asked for, because the walkthrough is a different apartment.
 2. **“Not checked” vs “Not answered”** – Figma’s leave overlay and E1 say “Not checked”; the prompt asks for
    “Not answered”. The app uses “Not answered” everywhere, including the leave overlay copy.
-3. **Navbar** – “Find a place” opens the apartment, “My tours” opens the list of tours, “Messages” opens chat,
+3. **Navbar** – “Find a place” opens a search page (a TA request): searching for UPenn, Penn, University of
+   Pennsylvania, Philadelphia, Spruce Hill or Baltimore Ave (any case, extra spaces ignored, whole words only)
+   finds the Baltimore Ave sample apartment; anything else shows “No sample apartments found for this search”
+   with a “Search near UPenn” button. It is deterministic — no backend, AI, external listings or map — and the
+   result card keeps the fictional-listing disclosure. The query lives in the URL, so “Back to search results”
+   on the apartment, “Find a place” from other pages and browser back/forward return to the last search.
+   Searching never changes saved tours, plans, times or the shortlist. The NearBy logo still opens the
+   apartment. “My tours” opens the list of tours, “Messages” opens chat,
    “Shortlist” opens saved apartments. “Back to recommendations” and “View all 31 reviews” were removed
    because those screens don't exist. My tours and Shortlist have no Figma frames; they reuse the existing
    cards, type styles and status chips.
@@ -259,7 +268,7 @@ Verified from a clean clone of the repo: `npm ci` (no globally installed package
 `npm run preview`. (In the environment used, the Chromium build matching Playwright 1.63.0 was already present,
 so `npm run browsers:install` had nothing to download.)
 
-- `npm test` → 50/50 Vitest tests in four files:
+- `npm test` → 69/69 Vitest tests in five files (`src/lib/search.test.ts` covers the search matching):
   `reducer.test.ts` (seed questions, room/spot derivation, clicks outside the drawn rooms, pin numbering after
   deletion, undo, exact-text sample matching, no-plan, focus vs checking, custom questions stay pending,
   observation counts, end early, finish without recreating deletions, follow-up dedupe, comparison rows,
@@ -292,6 +301,12 @@ so `npm run browsers:install` had nothing to download.)
   recorded tour and its stills not claiming a recorded moment, a save made with the removed stand-in clip
   loading cleanly as a fresh tour on the walkthrough plan, a hallway question at 0:01, and a no-plan tour's
   first live question being Request 1.
+- `npm run test:search` → 55/55 (`e2e/search-checks.cjs`): Find a place opening the search page from every
+  screen, the prefilled query and blue Search button, matching queries in mixed case with extra spaces via
+  both Search and Enter, the result card's contents, empty and unmatched messages, the “Search near UPenn”
+  button, View apartment opening the existing page, Back to search results and browser back/forward restoring
+  the query and results, searching leaving the plan, chosen time, shortlist and tours untouched, and layouts
+  at 1280×800 and 1440×900.
 
 ## AI code attribution
 

@@ -14,6 +14,7 @@
     "test:regressions": "node e2e/regression-checks.cjs",
     "test:navigation": "node e2e/navigation-checks.cjs",
     "test:walkthrough": "node e2e/walkthrough-checks.cjs",
+    "test:search": "node e2e/search-checks.cjs",
     "test:e2e": "node e2e/run-all.cjs",
     "browsers:install": "playwright install chromium",
     "media:walkthrough": "bash scripts/prepare-walkthrough.sh"

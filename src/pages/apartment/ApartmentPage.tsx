@@ -7,7 +7,8 @@ import { FloorPlanDrawing } from '../../components/FloorPlanDrawing';
 import { Icon } from '../../components/Icon';
 import { SourceChip } from '../../components/StatusChip';
 import { ShortlistButton } from '../../components/ShortlistButton';
-import { TopNav } from '../../components/TopNav';
+import { BackLink, TopNav } from '../../components/TopNav';
+import { getLastSearch, searchPath } from '../../lib/search';
 
 export function ApartmentPage() {
   const { state, dispatch } = useStore();
@@ -42,10 +43,17 @@ export function ApartmentPage() {
   if (tour?.stage === 'live') planLabel = 'Rejoin live tour';
   else if (tour?.stage === 'requested' && !tour.noPlan) planLabel = 'View your plan';
 
+  const lastSearch = getLastSearch();
+
   return (
     <>
       <TopNav active="find" />
       <main className="page">
+        {lastSearch && (
+          <div style={{ marginBottom: 12 }}>
+            <BackLink to={searchPath(lastSearch)}>Back to search results</BackLink>
+          </div>
+        )}
 
         <div className="two-col listing-layout">
           <div className="col gap20">

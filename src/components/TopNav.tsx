@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { RENTER } from '../data/sampleData';
+import { getLastSearch, searchPath } from '../lib/search';
 import { Icon } from './Icon';
 
 type Section = 'find' | 'tours' | 'messages' | 'shortlist';
@@ -12,7 +13,7 @@ export function TopNav({ active }: { active?: Section }) {
     <header className="topnav">
       <Wordmark />
       <nav aria-label="Main">
-        <NavLink to="/" className={cls('find')} end>
+        <NavLink to={searchPath(getLastSearch())} className={cls('find')} end>
           <Icon name="search" /> Find a place
         </NavLink>
         <NavLink to="/tours" className={cls('tours')} end>

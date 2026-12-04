@@ -5,6 +5,7 @@ import { useStore } from './state/useStore';
 import { currentTourFor, tourPath } from './state/selectors';
 import { Redirect } from './components/Redirect';
 import { ApartmentPage } from './pages/apartment/ApartmentPage';
+import { SearchPage } from './pages/search/SearchPage';
 import { PlanPage } from './pages/plan/PlanPage';
 import { RequestedPage } from './pages/RequestedPage';
 import { ChatPage } from './pages/ChatPage';
@@ -48,6 +49,7 @@ export default function App() {
         <ScrollToTop />
         <Routes>
           <Route path="/" element={<ApartmentPage />} />
+          <Route path="/search" element={<SearchPage />} />
           <Route path="/my-tour" element={<CurrentTour />} />
           <Route path="/tours" element={<MyToursPage />} />
           <Route path="/shortlist" element={<ShortlistPage />} />
