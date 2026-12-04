@@ -15,7 +15,7 @@ import {
   slotById,
   TOUR_PRICE,
 } from '../data/sampleData';
-import { locateOnPlan, planPoint } from '../data/floorPlan';
+import { roomAnchor, locateOnPlan, planPoint } from '../data/floorPlan';
 import { clockAt, formatTime, nowClock } from '../lib/time';
 import { tourLayoutId } from './recording';
 
@@ -98,7 +98,17 @@ export function createInitialState(nowIso = new Date().toISOString()): DemoState
 
 export type Action =
   | { type: 'SELECT_SLOT'; slotId: string; tourId?: string }
-  | { type: 'ADD_QUESTION'; tourId: string; text: string; plan: Point; source: 'plan' | 'live'; video?: { point: Point; time: number } | null; at?: string }
+  | {
+      type: 'ADD_QUESTION';
+      tourId: string;
+      text: string;
+      plan: Point;
+      source: 'plan' | 'live';
+      video?: { point: Point; time: number } | null;
+      at?: string;
+      /** live only: the room the video showed, when no exact plan spot was clicked */
+      room?: string;
+    }
   | { type: 'EDIT_QUESTION'; id: string; text: string }
   | { type: 'REMOVE_QUESTION'; id: string }
   | { type: 'RESTORE_QUESTION'; question: Question }
@@ -208,7 +218,7 @@ export function reducer(s: DemoState, a: Action): DemoState {
       if (a.source === 'plan' && !editable(tour)) return s;
       if (a.source === 'live' && tour.stage !== 'live') return s;
       const layoutId = tourLayoutId(tour);
-      const loc = locateOnPlan(a.plan, layoutId);
+      const loc = a.room && roomAnchor(a.room, layoutId) ? { roomId: a.room, spotLabel: null } : locateOnPlan(a.plan, layoutId);
       if (!loc) return s; // outside the apartment
       const [id, idCounter] = nextId(s, 'q');
       const text = a.text.trim();

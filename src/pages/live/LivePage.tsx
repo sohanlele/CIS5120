@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { GUIDE } from '../../data/sampleData';
-import { locateOnPlan } from '../../data/floorPlan';
+import { locateOnPlan, roomAnchor } from '../../data/floorPlan';
 import { VIDEOS, shotAt } from '../../data/media';
 import { clickToVideoPoint, useMediaState } from '../../hooks/useVideo';
 import { useStore } from '../../state/useStore';
@@ -52,7 +52,11 @@ export function LivePage() {
   const currentRoom = shotAt(media, time).roomId;
   const focus = tour.focusQuestionId ? state.questions[tour.focusQuestionId] : undefined;
   const composing = panel.kind === 'compose';
-  const spotLocation = spot ? locateOnPlan(spot, media.layoutId) : null;
+  // A question from the video is placed in the room the video showed at the pointer's moment;
+  // clicking the plan is optional and only sets a more exact spot.
+  const videoRoom = pointer ? shotAt(media, pointer.time).roomId : null;
+  const videoAnchor = videoRoom ? roomAnchor(videoRoom, media.layoutId) : null;
+  const spotLocation = spot ? locateOnPlan(spot, media.layoutId) : videoRoom && videoAnchor ? { roomId: videoRoom, spotLabel: null } : null;
 
   const pointAt = (e: React.MouseEvent) => {
     const v = videoRef.current;
@@ -109,9 +113,10 @@ export function LivePage() {
   }
 
   const saveQuestion = (text: string) => {
-    if (!pointer || !spot) return;
+    const plan = spot ?? videoAnchor;
+    if (!pointer || !plan) return;
     resumeFeed();
-    dispatch({ type: 'ADD_QUESTION', tourId: tour.id, text, plan: spot, source: 'live', video: pointer });
+    dispatch({ type: 'ADD_QUESTION', tourId: tour.id, text, plan, source: 'live', video: pointer, room: spot ? undefined : (videoRoom ?? undefined) });
     setPlanHint(null);
     setPanel({ kind: 'saved', pinNumber: tour.nextPinNumber });
     setPointer(null);
@@ -147,7 +152,7 @@ export function LivePage() {
             observations={observations}
             focus={focus}
             pointer={pointer}
-            composer={{ open: composing, location: spotLocation, nextPin: tour.nextPinNumber }}
+            composer={{ open: composing, location: spotLocation, exact: !!spot, nextPin: tour.nextPinNumber }}
             onVideoClick={pointAt}
             onDismissPointer={dismissPointer}
             onStartCompose={() => {
@@ -196,7 +201,7 @@ export function LivePage() {
           observations={observations}
           currentRoom={currentRoom}
           activeQuestionId={panel.kind === 'question' ? panel.questionId : null}
-          picking={{ active: composing, spot }}
+          picking={{ active: composing, spot: spot ?? videoAnchor, exact: !!spot, roomId: videoRoom }}
           hint={planHint}
           onPlanClick={pickSpot}
           onSelect={openQuestion}

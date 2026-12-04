@@ -24,7 +24,7 @@ type Props = {
   observations: Observation[];
   focus?: Question;
   pointer: Pointer | null;
-  composer: { open: boolean; location: { roomId: string; spotLabel: string | null } | null; nextPin: number };
+  composer: { open: boolean; location: { roomId: string; spotLabel: string | null } | null; exact: boolean; nextPin: number };
   onVideoClick: (e: React.MouseEvent) => void;
   onDismissPointer: () => void;
   onStartCompose: () => void;
@@ -164,9 +164,13 @@ export function LiveStage(props: Props) {
               <StickyComposer
                 testId="live-composer"
                 heading={composer.location ? `New question · ${locationLabel(composer.location.roomId, composer.location.spotLabel)}` : 'New question'}
-                sub={composer.location ? `Request ${composer.nextPin} · at ${formatTime(pointer.time)}` : 'Click the matching spot on the floor plan →'}
+                sub={
+                  composer.location
+                    ? `Request ${composer.nextPin} · at ${formatTime(pointer.time)}${composer.exact ? '' : ' · room from the video'}`
+                    : 'Click the matching spot on the floor plan →'
+                }
                 saveLabel="Save question"
-                blockedReason={composer.location ? null : 'To save, click where this is on the floor plan (the building hallway is just outside the front door).'}
+                blockedReason={composer.location ? null : 'To save, click where this is on the floor plan.'}
                 onSave={props.onSaveQuestion}
                 onCancel={props.onCancelCompose}
               />

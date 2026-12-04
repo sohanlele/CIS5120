@@ -186,7 +186,7 @@ async function seekLive(page, t) {
   await page.waitForTimeout(300);
   check('dismissing the pointer resumes the feed', !(await isPaused()));
   check('pointer does not change the request count', (await page.getByTestId('live-request-count').textContent()) === 'Your requests · 2');
-  // save as question needs a plan spot
+  // save as question: the video tap is enough; a plan click only sets an exact spot
   await clickVideo(page, 0.18, 0.5);
   const pointedAt = await vt();
   await page.getByTestId('save-as-question').click();
@@ -194,7 +194,7 @@ async function seekLive(page, t) {
   await page.getByLabel('Question text').fill('Is this window drafty in winter?');
   await page.waitForTimeout(1200);
   check('feed stays paused while writing', (await isPaused()) && Math.abs((await vt()) - pointedAt) < 1);
-  check('live question cannot be saved before picking a plan spot', await page.getByRole('button', { name: 'Save question' }).isDisabled());
+  check('live question can be saved from the video alone (room comes from the video)', await page.getByRole('button', { name: 'Save question' }).isEnabled());
   await clickPlan(page, 'live-plan', 400, 120);
   await page.getByRole('button', { name: 'Save question' }).click();
   await page.waitForTimeout(500);

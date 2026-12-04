@@ -258,13 +258,23 @@ async function noOverflow(page) {
   await page.getByTestId('save-as-question').click();
   await page.getByLabel('Question text').fill('Is there a door code?');
   const saveBtn = page.getByRole('button', { name: 'Save question' });
-  check('before a plan spot is picked, Save is off and the note says why', (await saveBtn.isDisabled()) && /click where this is on the floor plan/.test(await text(page.getByTestId('composer-blocked'))));
-  await clickPlan(page, 'live-plan', 430, 496);
-  check('clicking just outside the front door locates the building hallway', /Building hallway/.test(await text(page.getByTestId('live-composer'))) && (await saveBtn.isEnabled()));
+  check('tapping the video is enough: Save is on and the room comes from the video', (await saveBtn.isEnabled()) && /New question · Building hallway/.test(await text(page.getByTestId('live-composer'))) && /room from the video/.test(await text(page.getByTestId('live-composer'))));
+  check('the plan shows where it will be pinned and says an exact spot is optional', /Pinned in the Building hallway from the video/.test(await text(page.locator('.plan-mode-hint'))));
   await saveBtn.click();
   s = await state(page);
   const door = Object.values(s.questions).find((q) => q.text === 'Is there a door code?');
-  check('hallway question saved with its 0:01 moment', door && door.roomId === 'hallway' && door.video.time >= 1 && door.video.time < 2, JSON.stringify(door && { room: door.roomId, video: door.video }));
+  check('hallway question saved from the video alone with its 0:01 moment', door && door.roomId === 'hallway' && door.spotLabel === null && door.video.time >= 1 && door.video.time < 2, JSON.stringify(door && { room: door.roomId, video: door.video }));
+  // an optional plan click still sets an exact spot
+  await seekLive(page, 18.25);
+  await clickVideo(page, 0.3, 0.45);
+  await page.getByTestId('save-as-question').click();
+  await clickPlan(page, 'live-plan', 599, 366);
+  check('an optional plan click sets the exact spot', /New question · Kitchen · sink/.test(await text(page.getByTestId('live-composer'))) && /Exact spot chosen/.test(await text(page.locator('.plan-mode-hint'))));
+  await page.getByLabel('Question text').fill('Does the sink have a disposal?');
+  await saveBtn.click();
+  s = await state(page);
+  const sink = Object.values(s.questions).find((q) => q.text === 'Does the sink have a disposal?');
+  check('exact-spot question saved at that spot', sink && sink.roomId === 'kitchen' && sink.spotLabel === 'sink');
   await page.getByRole('button', { name: /tour ends/ }).click();
   await page.waitForURL('**/review');
   check('review lists the Building hallway with the question', /Building hallway/.test(await text(page.locator('main'))));

@@ -14,7 +14,7 @@ type Props = {
   observations: Observation[];
   currentRoom: string;
   activeQuestionId: string | null;
-  picking: { active: boolean; spot: Point | null };
+  picking: { active: boolean; spot: Point | null; exact: boolean; roomId: string | null };
   hint: string | null;
   onPlanClick: (p: Point) => void;
   onSelect: (q: Question) => void;
@@ -47,7 +47,11 @@ export function LiveSidebar({ tour, questions, observations, currentRoom, active
         </div>
         {picking.active && (
           <div className="t-caption-strong row plan-mode-hint">
-            <Icon name="pin" size={14} /> {picking.spot ? 'Spot chosen — click again to move it' : 'Click where this is on the plan'}
+            <Icon name="pin" size={14} /> {picking.exact
+              ? 'Exact spot chosen — click again to move it'
+              : picking.spot && picking.roomId
+                ? `Pinned in the ${roomName(picking.roomId)} from the video · click the plan for an exact spot (optional)`
+                : 'Click where this is on the plan'}
           </div>
         )}
         <FloorPlan
