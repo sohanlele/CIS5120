@@ -2,7 +2,7 @@
 // Usage: start the app, then  node e2e/walkthrough-checks.cjs [baseUrl]
 const { chromium } = require('playwright');
 const BASE = process.argv[2] || 'http://127.0.0.1:5173';
-const KEY = 'nearby-visual-refresh-state';
+const KEY = 'nearby-demo-state';
 const A = 'tour-baltimore-1';
 const results = [];
 const check = (name, ok, detail = '') => {

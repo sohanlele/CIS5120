@@ -2,7 +2,7 @@ import { CHAT_SEED, TOUR_A_ID, TOUR_B_ID, buildSampleTourB } from '../data/sampl
 import { createInitialState, STATE_VERSION } from './reducer';
 import type { DemoState } from './types';
 
-export const STORAGE_KEY = 'nearby-visual-refresh-state';
+export const STORAGE_KEY = 'nearby-demo-state';
 
 type Reader = Pick<Storage, 'getItem'>;
 type Writer = Pick<Storage, 'setItem'>;

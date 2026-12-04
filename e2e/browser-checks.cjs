@@ -4,7 +4,7 @@
 // Every check prints PASS/FAIL; the process exits non-zero if any check fails.
 const { chromium } = require('playwright');
 const BASE = process.argv[2] || 'http://127.0.0.1:5173';
-const KEY = 'nearby-visual-refresh-state';
+const KEY = 'nearby-demo-state';
 const A = 'tour-baltimore-1';
 const results = [];
 const check = (name, ok, detail = '') => {

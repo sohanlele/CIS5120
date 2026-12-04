@@ -154,7 +154,7 @@ scripts/           prepare-walkthrough.sh (crop + frames from the original video
   The walkthrough has no audio track; the control's tooltip and accessible description say so, and no sound
   was added.
   “Mic” is simulated (no call, no microphone access) and says so in its tooltip and accessible description.
-- **Persistence** – one state object in `localStorage` (`nearby-visual-refresh-state` on the `visual-refresh` branch; `main` uses `nearby-demo-state`), seeded only on first use. The
+- **Persistence** – one state object in `localStorage` (`nearby-demo-state`), seeded only on first use. The
   renter's name is never stored, so sessions saved under the old name show Justin without a reset; older saves
   are filled in with any new fields on load. A tour stores which recording it belongs to (`Tour.mediaId`); every
   tour uses the walkthrough (`tour-a-walkthrough-v2`). An early prototype used a stand-in clip built from the
