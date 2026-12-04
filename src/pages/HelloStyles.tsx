@@ -23,35 +23,39 @@ const TEXT_STYLES = [
 
 const COLOR_GROUPS: [string, [string, string][]][] = [
   [
-    'Surfaces and text',
+    'Base · beige and dark grey',
     [
       ['Page background', '--bg'],
-      ['Surface', '--surface'],
+      ['Cards', '--surface'],
       ['Secondary surface', '--surface-muted'],
       ['Border', '--border'],
       ['Border strong', '--border-strong'],
-      ['Text primary', '--text-1'],
+      ['Text (headings, body)', '--text-1'],
       ['Text secondary', '--text-2'],
     ],
   ],
   [
-    'Ink blue · primary',
+    'Beige · navbar and selected supporting panels',
     [
-      ['Primary button, active nav, links', '--action'],
-      ['Primary hover', '--action-hover'],
-      ['Pale blue', '--action-50'],
+      ['Beige', '--beige'],
+      ['Beige border', '--beige-border'],
+      ['Secondary text on beige', '--text-on-beige'],
     ],
   ],
   [
-    'Burnt clay · secondary',
+    'Ocean blue · primary actions, active nav, selected controls, focus',
     [
-      ['Clay (wordmark, section icons)', '--clay'],
-      ['Dark clay (small text)', '--clay-ink'],
-      ['Pale clay (planning panel, top pick)', '--clay-50'],
+      ['Primary button, focus', '--action'],
+      ['Hover; active nav on beige', '--action-hover'],
+      ['Selected background', '--action-50'],
     ],
   ],
   [
-    'Renter sticky notes',
+    'Brand',
+    [['Wordmark “By” only', '--brand']],
+  ],
+  [
+    'Renter sticky notes and pins',
     [
       ['Sticky', '--sticky'],
       ['Sticky border', '--sticky-border'],
@@ -72,7 +76,7 @@ const COLOR_GROUPS: [string, [string, string][]][] = [
       ['Answered pale', '--ok-50'],
       ['Checking / couldn’t verify', '--warn'],
       ['Checking pale', '--warn-50'],
-      ['Pending', '--pending'],
+      ['Pending / not answered', '--pending'],
       ['Error and live only', '--danger'],
     ],
   ],
@@ -88,7 +92,7 @@ export function HelloStyles() {
     <main className="page col gap24">
       <div>
         <h1 className="t-h1">Hello styles</h1>
-        <p className="t-body muted">Visual-refresh styles: warm ivory, ink blue and burnt clay; yellow only for renter questions; pale blue for the guide’s annotations.</p>
+        <p className="t-body muted">Visual-refresh styles: beige and dark grey with an ocean-blue accent; brown only in the wordmark; yellow only for renter questions.</p>
       </div>
 
       <section className="card pad col gap12">
@@ -180,25 +184,21 @@ export function HelloStyles() {
           <span className="wordmark">
             Near<span>By</span>
           </span>
-          <span className="chip clay">
+          <span className="chip beige">
             <Icon name="star" size={13} /> Top pick for you
           </span>
-          <span className="clay row">
-            <Icon name="home" size={20} />
-          </span>
+          <Icon name="home" size={20} />
           <button type="button" className="btn sm pill slot toggled">
             Sat 14 · 10 AM <Icon name="check" size={14} />
           </button>
           <button type="button" className="linkish">
-            Important link
+            Text link
           </button>
         </div>
         <div className="plan-cta row gap12">
           <div className="col gap8 grow">
             <div className="t-body-strong row gap4">
-              <span className="clay row">
-                <Icon name="pin" size={16} />
-              </span>
+              <Icon name="pin" size={16} />
               Plan your tour on the floor plan
             </div>
             <button type="button" className="btn primary self-start">

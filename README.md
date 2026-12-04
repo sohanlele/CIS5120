@@ -7,8 +7,10 @@ saved in `localStorage`. The live tour and the recording use the team's real 34-
 
 > The renter in the sample data is **Justin**; the guide is **Aisha**.
 
-> **`visual-refresh` branch.** A styling-only alternative to `main` (warm ivory, ink blue and burnt clay; yellow
-> only for renter questions; pale blue for the guide's annotations; Inter throughout). Same layouts, features, copy and
+> **`visual-refresh` branch.** A styling-only alternative to `main`: beige and dark grey (after the "beige and dark
+> grey" example in Hostinger's website colour schemes article) with an ocean-blue accent for primary actions,
+> active navigation, selected controls and focus; brown only in the wordmark; yellow only for renter questions;
+> Inter throughout. Same layouts, features, copy and
 > interactions. It saves to its own `localStorage` key, so it never touches `main`'s saved tours. The prompt is
 > in [`docs/VISUAL-REFRESH-PROMPT.md`](docs/VISUAL-REFRESH-PROMPT.md).
 
@@ -305,6 +307,7 @@ and drew the approximate layout from what the video shows. The legacy stand-in v
 from the Figma photos. The group owns all product and design decisions; review the code before
 submitting it as part of the assignment.
 
-On the `visual-refresh` branch, Claude also restyled the app (tokens, shared component styles, floor-plan drawing
-colours and the Hello styles page) from the prompt in `docs/VISUAL-REFRESH-PROMPT.md`; the design direction is the
-group's.
+On the `visual-refresh` branch, Claude also restyled the app over five rounds (tokens, shared component styles,
+floor-plan drawing colours and the Hello styles page) from the prompts in `docs/VISUAL-REFRESH-PROMPT.md`. The
+palettes, colour roles and the choice of the final direction are the group's; Claude chose a few supporting
+neutrals for contrast (noted in `src/styles/tokens.css`).

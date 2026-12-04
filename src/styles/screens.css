@@ -15,7 +15,8 @@
 .listing-row > .t-body-strong { width: 27%; min-width: 120px; }
 .listing-disclaimer { margin: 4px 0 12px; }
 .sticky-aside { position: sticky; top: 88px; }
-.plan-cta { padding: 12px 12px 12px 14px; border-radius: var(--radius); background: var(--clay-50); border-left: 3px solid var(--clay); }
+.plan-cta { padding: 12px; border-radius: var(--radius); background: var(--beige); --text-2: var(--text-on-beige); }
+.plan-cta .plan-thumb { box-shadow: 0 0 0 1px var(--beige-border); }
 .slot.secondary { font-weight: 500; }
 
 /* Plan editor */

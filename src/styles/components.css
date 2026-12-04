@@ -2,25 +2,28 @@
 .topnav {
   position: sticky; top: 0; z-index: 30; height: 64px;
   display: flex; align-items: center; gap: 32px; padding: 0 clamp(16px, 2.8vw, 40px);
-  background: var(--surface); border-bottom: 1px solid var(--border);
+  background: var(--beige); border-bottom: 1px solid var(--beige-border); color: var(--text-1);
 }
+.topnav :focus-visible { outline-offset: -2px; }
 .topnav.live { gap: 16px; }
 .wordmark { font: 700 20px/28px var(--font-display); letter-spacing: -0.015em; text-decoration: none; color: var(--text-1); }
-.wordmark span { color: var(--clay); }
+.wordmark span { color: var(--brand); }
 .topnav nav { display: flex; height: 100%; gap: 4px; }
 .navitem {
   display: inline-flex; align-items: center; gap: 8px; height: 100%; padding: 0 12px;
-  color: var(--text-2); text-decoration: none; font: 500 14px/21px var(--font-body);
+  color: var(--text-1); text-decoration: none; font: 500 14px/21px var(--font-body);
   border-bottom: 2px solid transparent;
 }
-.navitem.active { color: var(--action); border-bottom-color: var(--action); font-weight: 600; }
+.navitem.active { color: var(--action-on-beige); border-bottom-color: var(--action-on-beige); font-weight: 600; }
 .navitem.inert { cursor: default; }
-a.navitem:hover { color: var(--text-1); }
+a.navitem:hover { color: var(--text-1); border-bottom-color: rgba(50, 50, 50, 0.35); }
+a.navitem.active:hover { color: var(--action-on-beige); border-bottom-color: var(--action-on-beige); }
+.topnav .avatar { background: var(--bg); color: var(--text-1); }
 .user { margin-left: auto; display: flex; align-items: center; gap: 10px; font: 600 14px/21px var(--font-body); }
 
 .backlink {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 0;
-  color: var(--action); font: 500 14px/21px var(--font-body); white-space: nowrap;
+  color: var(--text-1); font: 500 14px/21px var(--font-body); white-space: nowrap;
   text-decoration: none; background: none; border: 0;
 }
 .backlink:hover { text-decoration: underline; }
@@ -53,11 +56,12 @@ a.navitem:hover { color: var(--text-1); }
 .btn.primary:hover:not(:disabled) { background: var(--action-hover); }
 .btn.secondary { background: var(--surface); border-color: var(--border-strong); color: var(--text-1); }
 .btn.secondary:hover:not(:disabled) { background: var(--surface-muted); border-color: var(--text-2); }
-.btn.ghost { background: none; color: var(--action); padding: 0 8px; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+.btn.ghost { background: none; color: var(--text-1); padding: 0 8px; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
 .btn.ghost:hover:not(:disabled) { background: var(--surface-muted); text-decoration-color: currentColor; }
 .btn.danger-ghost { background: none; color: var(--danger); padding: 0 8px; }
 .btn.danger { background: var(--danger); color: #fff; }
-.btn.toggled { color: var(--action); border-color: var(--action); background: var(--action-50); font-weight: 600; }
+.btn.toggled { color: var(--text-1); border-color: var(--action); background: var(--action-50); font-weight: 600; }
+.btn.toggled svg { color: var(--action); }
 .btn.pill { border-radius: 999px; }
 .btn.soft { background: var(--surface-muted); border-color: transparent; }
 .btn.sm { height: 32px; padding: 0 12px; font-size: 13px; }
@@ -83,8 +87,8 @@ a.navitem:hover { color: var(--text-1); }
 .chip.not_answered { background: var(--pending-50); color: var(--pending); border-color: var(--border); }
 .chip.live-progress { background: var(--danger-50); color: var(--danger); }
 .chip.sample { background: var(--surface); color: var(--text-2); border-color: var(--border); }
-.chip.solid { background: var(--action); color: var(--action-ink); }
-.chip.clay { background: var(--clay-50); color: var(--clay-ink); }
+.chip.solid { background: var(--text-1); color: #fff; }
+.chip.beige { background: var(--beige); color: var(--text-1); }
 .chip.guide-solid { background: var(--guide-50); color: var(--guide); border-color: var(--guide); }
 .chip.sticky { background: var(--sticky); color: var(--sticky-ink); border-color: var(--sticky-border); height: 28px; }
 .chip.live, .chip.recorded { color: #fff; border-radius: 999px; padding: 0 10px; }
@@ -112,7 +116,7 @@ button.pin:hover { filter: brightness(0.97); }
 .pin.couldnt_verify { border-color: var(--warn); }
 .pin.not_answered { background: var(--surface-muted); color: var(--text-1); border-color: var(--pending); }
 .pin.checking, .pin.draft { border-style: dashed; }
-.pin.selected { outline: 3px solid rgba(40, 60, 80, 0.35); outline-offset: 3px; }
+.pin.selected { outline: 3px solid rgba(33, 106, 123, 0.45); outline-offset: 3px; }
 .pin.focused::after {
   content: ''; position: absolute; inset: -9px; z-index: -1; border-radius: 50%;
   border: 2px solid var(--guide); background: var(--guide-tint);
@@ -141,11 +145,11 @@ button.pin:hover { filter: brightness(0.97); }
 .plan.clickable { cursor: crosshair; }
 .plan-room { position: absolute; z-index: 1; padding: 0; background: transparent; border: 1.5px solid transparent; }
 .plan-room.current { background: var(--guide-tint); border-color: var(--guide); }
-.plan-room.selected { background: rgba(40, 60, 80, 0.06); border-color: var(--action); }
+.plan-room.selected { background: var(--action-tint); border-color: var(--action); }
 .plan-room.attention { background: rgba(128, 83, 21, 0.07); border-color: var(--warn); border-style: dashed; }
-.plan-room.muted { background: rgba(98, 102, 106, 0.06); }
+.plan-room.muted { background: rgba(102, 96, 92, 0.07); }
 .plan-room.hoverable { cursor: pointer; }
-.plan-room.hoverable:hover { background: rgba(40, 60, 80, 0.05); border-color: var(--border-strong); }
+.plan-room.hoverable:hover { background: rgba(50, 50, 50, 0.05); border-color: var(--border-strong); }
 .plan-room-tag { position: absolute; right: 6px; bottom: 6px; pointer-events: none; }
 .plan-anchor { position: absolute; z-index: 8; width: max-content; max-width: 300px; }
 .plan-note {
@@ -189,7 +193,7 @@ button.req:hover { border-color: var(--border-strong); }
 .demo-bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px clamp(12px, 1.4vw, 24px);
-  background: rgba(240, 236, 229, 0.97); border-top: 1px solid var(--border-strong);
+  background: rgba(243, 239, 235, 0.97); border-top: 1px solid var(--border-strong);
 }
 .demo-bar::before {
   content: 'Demo controls · not part of the product'; margin-right: 4px;
@@ -199,7 +203,7 @@ button.req:hover { border-color: var(--border-strong); }
   display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; text-align: left;
   border-radius: var(--radius-sm); border: 1px solid var(--demo); background: var(--demo); color: #fff; font: 500 14px/20px var(--font-body);
 }
-.demo-chip:hover:not(:disabled) { background: #3a4046; }
+.demo-chip:hover:not(:disabled) { background: #222222; }
 .demo-chip.small { padding: 6px 10px 6px 6px; font-size: 13px; }
 .demo-chip:disabled { opacity: 0.45; }
 .demo-chip .tag { padding: 2px 6px; border-radius: 4px; background: #fff; color: var(--text-1); font: 700 11px/16px var(--font-body); letter-spacing: 0.04em; }
@@ -248,7 +252,7 @@ button.req:hover { border-color: var(--border-strong); }
 
 .pointer-ring {
   position: absolute; z-index: 3; width: 44px; height: 44px; padding: 0; transform: translate(-50%, -50%); cursor: pointer;
-  border-radius: 50%; border: 3px solid #fff; background: rgba(40, 60, 80, 0.25);
+  border-radius: 50%; border: 3px solid #fff; background: rgba(33, 106, 123, 0.25);
   box-shadow: 0 0 0 2px var(--action), 0 0 0 9px rgba(255, 255, 255, 0.35);
 }
 .pointer-ring.sample { position: relative; transform: none; width: 26px; height: 26px; flex: none; }
@@ -281,7 +285,7 @@ button.req:hover { border-color: var(--border-strong); }
 .bubble.guide { background: var(--guide-50); }
 .bubble.followup { background: var(--warn-50); }
 .bubble.warn { background: var(--warn-50); }
-.bubble.renter { background: var(--action); color: #fff; }
+.bubble.renter { background: var(--text-1); color: #fff; }
 .bubble.plain { background: var(--surface); border: 1px solid var(--border); }
 
 .composer-blocked { margin-top: 8px; color: var(--text-1); font-weight: 600; }

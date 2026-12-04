@@ -1,48 +1,54 @@
-/* Semantic design tokens — visual-refresh branch (docs/VISUAL-REFRESH-PROMPT.md, round 2).
-   Warm ivory base, ink blue primary, burnt clay secondary; yellow only marks renter questions;
-   pale blue with ink-blue text marks the guide's annotations. */
+/* Semantic design tokens — visual-refresh branch (docs/VISUAL-REFRESH-PROMPT.md, final palette).
+   "Beige and dark grey" base (Hostinger website color schemes example) with an ocean-blue accent for primary
+   actions, active navigation, selected controls and keyboard focus; brown only for the wordmark's "By";
+   yellow only for renter sticky notes and pins. Values are the ones approved on the listing page. */
 :root {
-  /* base: warm ivory */
-  --bg: #f7f3ec;
-  --surface: #ffffff;
-  --surface-muted: #f0ece5;
-  --border: #ded8ce;
-  --border-strong: #c9c1b4;
-  --control-border: #8a8378; /* inputs: 3.2:1 against white */
+  /* base */
+  --bg: #f8f5f2; /* warm off-white page */
+  --surface: #ffffff; /* cards */
+  --surface-muted: #f3efeb; /* quiet secondary boxes */
+  --border: #d8d0ca;
+  --border-strong: #c9bfb7;
+  --control-border: #8c847e; /* inputs: 3.7:1 against white */
 
-  --text-1: #252a2e;
-  --text-2: #62666a;
-  --text-3: #64686c;
+  --text-1: #323232; /* dark grey headings and body */
+  --text-2: #66605c;
+  --text-3: #66605c;
 
-  /* primary accent: ink blue (primary buttons, active nav, selected slots, important links) */
-  --action: #283c50;
-  --action-hover: #1e2f40;
+  /* beige: navbar and selected supporting panels */
+  --beige: #ddd0c8;
+  --beige-border: #cdbfb6;
+  --text-on-beige: #55504c; /* secondary text on beige: 5.3:1 (#66605C is 4.1:1) */
+
+  /* ocean blue: primary actions, active nav, selected controls, focus */
+  --action: #216a7b; /* white text 6.2:1 */
+  --action-hover: #195564; /* white text 8.3:1 */
   --action-ink: #ffffff;
-  --action-50: #eaf0f5;
-  --focus: #283c50;
+  --action-50: #e8f2f4; /* selected backgrounds */
+  --action-on-beige: #195564; /* active nav text on beige: 5.6:1 */
+  --action-tint: rgba(33, 106, 123, 0.08);
+  --focus: #216a7b;
 
-  /* secondary accent: burnt clay (wordmark, listing section icons, planning panel, top-pick badge) */
-  --clay: #b96943;
-  --clay-ink: #8a4529;
-  --clay-50: #f7e9de;
+  /* brand: the wordmark's "By" only */
+  --brand: #704122; /* 5.6:1 on beige */
 
   /* renter questions: sticky notes and pins */
   --sticky: #fff1a8;
   --sticky-border: #d6be5a;
   --sticky-ink: #463d18;
 
-  /* guide (Aisha) annotations: pale blue with ink-blue text */
-  --guide: #283c50;
-  --guide-50: #eaf0f5;
-  --guide-tint: rgba(40, 60, 80, 0.1);
+  /* guide (Aisha): neutral warm notes with dark grey text, distinct from yellow renter notes */
+  --guide: #323232;
+  --guide-50: #f3efeb;
+  --guide-tint: rgba(50, 50, 50, 0.08);
 
   /* status */
   --ok: #245c43;
   --ok-50: #eaf3ec;
   --warn: #805315;
   --warn-50: #fbf2dd;
-  --pending: #62666a;
-  --pending-50: #f0ece5;
+  --pending: #66605c;
+  --pending-50: #f3efeb;
   --danger: #b42318;
   --danger-50: #fdeceb;
 
@@ -52,7 +58,7 @@
   --map-park: #dce8d3;
   --map-road: #ffffff;
 
-  --demo: #252a2e;
+  --demo: #323232;
   --radius: 8px;
   --radius-sm: 6px;
 

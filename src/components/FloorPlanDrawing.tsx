@@ -1,9 +1,9 @@
 import { DEFAULT_LAYOUT } from '../data/floorPlan';
 
 const furn = { fill: '#fff', stroke: '#d8d0c3', strokeWidth: 2 };
-const label = { fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: 16, fill: '#252a2e' };
-const small = { fontFamily: 'Inter, sans-serif', fontSize: 12, fill: '#62666a' };
-const footerText = { fontFamily: 'Inter, sans-serif', fontSize: 12, fill: '#62666a' };
+const label = { fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: 16, fill: '#323232' };
+const small = { fontFamily: 'Inter, sans-serif', fontSize: 12, fill: '#66605c' };
+const footerText = { fontFamily: 'Inter, sans-serif', fontSize: 12, fill: '#66605c' };
 
 /** The floor plan that goes with a recording; both drawings use the 640×530 units of floorPlan.ts. */
 export function FloorPlanDrawing({ showFooter = true, layoutId = DEFAULT_LAYOUT }: { showFooter?: boolean; layoutId?: string }) {
@@ -44,13 +44,13 @@ function WalkthroughPlanDrawing({ showFooter }: { showFooter: boolean }) {
       {/* exterior walls (gaps for windows and the front door) */}
       <path
         d="M70 20 H20 V270 H170 V350 H250 V480 H400 M460 480 H620 V20 H600 M270 20 H250 M200 20 H250"
-        stroke="#252a2e"
+        stroke="#323232"
         strokeWidth="8"
         strokeLinecap="square"
         fill="none"
       />
       {/* interior walls: bedroom and laundry closet (gaps for their doors) */}
-      <path d="M250 20 V205 M250 250 V280 M250 340 V350 M170 270 H250" stroke="#252a2e" strokeWidth="5" fill="none" />
+      <path d="M250 20 V205 M250 250 V280 M250 340 V350 M170 270 H250" stroke="#323232" strokeWidth="5" fill="none" />
       {/* windows */}
       <g stroke="#7fb7c2" strokeWidth="2">
         <line x1="70" y1="17" x2="200" y2="17" />
@@ -91,7 +91,7 @@ function WalkthroughPlanDrawing({ showFooter }: { showFooter: boolean }) {
 
 // Sample floor plan drawn from the Figma component (117:1919, 640×530 units). Legacy stand-in tours only.
 function StandinPlanDrawing({ showFooter }: { showFooter: boolean }) {
-  const dims = { fontFamily: 'Inter, sans-serif', fontSize: 12, fill: '#62666a' };
+  const dims = { fontFamily: 'Inter, sans-serif', fontSize: 12, fill: '#66605c' };
   return (
     <svg viewBox="0 0 640 530" preserveAspectRatio="xMidYMid meet" aria-label="Sample floor plan: bedroom, closet, bath, entry, living room and kitchen" role="img">
       <rect x="20" y="20" width="600" height="460" fill="#fcfaf6" />
@@ -123,15 +123,15 @@ function StandinPlanDrawing({ showFooter }: { showFooter: boolean }) {
       <path
         transform="translate(20 20)"
         d="M180 0 L0 0 L0 460 L50 460 M270 0 L600 0 L600 180 M600 230 L600 310 M600 380 L600 460 L250 460 M180 460 L120 460"
-        stroke="#252a2e"
+        stroke="#323232"
         strokeWidth="8"
         strokeLinecap="square"
         fill="none"
       />
       {/* interior walls */}
-      <path transform="translate(20 20)" d="M320 0 L320 145 M320 190 L320 200 L0 200 M320 140 L600 140 M420 0 L420 140" stroke="#252a2e" strokeWidth="5" fill="none" />
-      <line x1="340" y1="420" x2="340" y2="480" stroke="#252a2e" strokeWidth="5" />
-      <line x1="440" y1="160" x2="440" y2="170" stroke="#252a2e" strokeWidth="5" />
+      <path transform="translate(20 20)" d="M320 0 L320 145 M320 190 L320 200 L0 200 M320 140 L600 140 M420 0 L420 140" stroke="#323232" strokeWidth="5" fill="none" />
+      <line x1="340" y1="420" x2="340" y2="480" stroke="#323232" strokeWidth="5" />
+      <line x1="440" y1="160" x2="440" y2="170" stroke="#323232" strokeWidth="5" />
       {/* windows */}
       <g stroke="#7fb7c2" strokeWidth="2">
         <line x1="200" y1="17" x2="290" y2="17" />
@@ -171,13 +171,13 @@ function StandinPlanDrawing({ showFooter }: { showFooter: boolean }) {
       <text x="268" y="12" {...small}>window</text>
       <text x="632" y="348" {...small} transform="rotate(90 632 348)">window</text>
       <text x="140" y="500" {...small}>windows</text>
-      <text x="48" y="300" fontFamily="Inter, sans-serif" fontSize="12" fill="#64686c" transform="rotate(-90 48 300)">brick wall</text>
+      <text x="48" y="300" fontFamily="Inter, sans-serif" fontSize="12" fill="#66605c" transform="rotate(-90 48 300)">brick wall</text>
       {showFooter && (
         <g>
-          <circle cx="40" cy="517" r="8" fill="none" stroke="#62666a" strokeWidth="1.5" />
-          <path d="M40 510 L44 520 L40 518 L36 520 Z" fill="#252a2e" transform="rotate(45 40 517)" />
-          <text x="56" y="521" fontFamily="Inter, sans-serif" fontWeight={600} fontSize="12" fill="#62666a">N</text>
-          <text x="74" y="521" fontFamily="Inter, sans-serif" fontSize="12" fill="#62666a">Earlier sample floor plan (stand-in recording) · not to scale</text>
+          <circle cx="40" cy="517" r="8" fill="none" stroke="#66605c" strokeWidth="1.5" />
+          <path d="M40 510 L44 520 L40 518 L36 520 Z" fill="#323232" transform="rotate(45 40 517)" />
+          <text x="56" y="521" fontFamily="Inter, sans-serif" fontWeight={600} fontSize="12" fill="#66605c">N</text>
+          <text x="74" y="521" fontFamily="Inter, sans-serif" fontSize="12" fill="#66605c">Earlier sample floor plan (stand-in recording) · not to scale</text>
         </g>
       )}
     </svg>
