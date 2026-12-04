@@ -122,13 +122,6 @@ export function locateOnPlan(p: { x: number; y: number }, layoutId = DEFAULT_LAY
   return { roomId, spotLabel: spotAt(px, py, roomId, layoutId) };
 }
 
-/** Middle of a room (or an area outside the walls), for pinning a question taken from the video. */
-export function roomAnchor(roomId: string, layoutId = DEFAULT_LAYOUT) {
-  const layout = layoutById(layoutId);
-  const r = [...layout.rooms, ...(layout.outside ?? [])].find((x) => x.id === roomId);
-  return r ? { x: (r.rect.x + r.rect.w / 2) / PLAN_W, y: (r.rect.y + r.rect.h / 2) / PLAN_H } : null;
-}
-
 export const planPoint = (px: number, py: number) => ({ x: px / PLAN_W, y: py / PLAN_H });
 
 export function locationLabel(roomId: string, spot: string | null) {

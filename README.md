@@ -108,9 +108,8 @@ scripts/           prepare-walkthrough.sh (crop + frames from the original video
   dismiss). Placing the pointer **holds the feed on that frame**, so the pointer stays on what you pointed
   at; it stays held while you write the question and resumes (only if it was playing) when you save, dismiss
   the pointer or open a request. The question keeps the video time from when the pointer was placed.
-  Tapping the video is enough to save: the question is pinned in the room the video shows at that moment
-  (the building hallway at 0:00–0:05 sits just outside the front door). Clicking the plan is optional and
-  sets an exact spot. Pointer and note positions are fractions of the
+  You must click the matching spot on the plan before saving (the building hallway, shown 0:00–0:05, is just
+  outside the front door). Pointer and note positions are fractions of the
   visible picture, so they stay put when the window is resized. When the 34-second feed ends, a banner says
   so; you can still point at the last frame, save questions and use the demo controls.
 - **Simulated guide actions** – dark “PROTOTYPE · Simulate …” chips in a separate demo strip: starts checking

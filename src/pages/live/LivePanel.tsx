@@ -57,8 +57,8 @@ export function LivePanel({ panel, questions, time, noticeId, onOpenNotice, onDi
         <div className="card sticky-edge pad col gap8">
           <h2 className="t-h3">Turn this spot into a saved question</h2>
           <p className="t-body muted">
-            It becomes a yellow sticky note at this spot, on the plan and in your requests. Pointers aren’t saved. Type your question and save — it’s placed in the room the
-            video shows. Clicking the floor plan is optional, for an exact spot.
+            It becomes a yellow sticky note at this spot, on the plan and in your requests. Pointers aren’t saved. Pick the matching spot on the floor plan, type your
+            question and save.
           </p>
         </div>
       )}
