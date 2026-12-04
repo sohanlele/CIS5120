@@ -224,7 +224,8 @@ stills labelled “View photo” / “View still” and says there is no video f
    result card keeps the fictional-listing disclosure. The query lives in the URL, so “Back to search results”
    on the apartment, “Find a place” from other pages and browser back/forward return to the last search.
    Searching never changes saved tours, plans, times or the shortlist. The NearBy logo still opens the
-   apartment. “My tours” opens the list of tours, “Messages” opens chat,
+   apartment. “Find a place” sits beside the logo; “My tours”, “Messages” and “Shortlist” sit on the right next to
+   the profile. “My tours” opens the list of tours, “Messages” opens chat,
    “Shortlist” opens saved apartments. “Back to recommendations” and “View all 31 reviews” were removed
    because those screens don't exist. My tours and Shortlist have no Figma frames; they reuse the existing
    cards, type styles and status chips.

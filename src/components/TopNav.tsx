@@ -16,7 +16,7 @@ export function TopNav({ active }: { active?: Section }) {
         <NavLink to={searchPath(getLastSearch())} className={cls('find')} end>
           <Icon name="search" /> Find a place
         </NavLink>
-        <NavLink to="/tours" className={cls('tours')} end>
+        <NavLink to="/tours" className={`${cls('tours')} nav-right-start`} end>
           <Icon name="calendar" /> My tours
         </NavLink>
         <NavLink to="/messages" className={cls('messages')}>

@@ -8,7 +8,9 @@
 .topnav.live { gap: 16px; }
 .wordmark { font: 700 20px/28px var(--font-display); letter-spacing: -0.015em; text-decoration: none; color: var(--text-1); }
 .wordmark span { color: var(--brand); }
-.topnav nav { display: flex; height: 100%; gap: 4px; }
+.topnav nav { display: flex; flex: 1; height: 100%; gap: 4px; }
+/* Find a place stays by the logo; My tours, Messages and Shortlist sit on the right beside the profile */
+.navitem.nav-right-start { margin-left: auto; }
 .navitem {
   display: inline-flex; align-items: center; gap: 8px; height: 100%; padding: 0 12px;
   color: var(--text-1); text-decoration: none; font: 500 14px/21px var(--font-body);
@@ -18,7 +20,7 @@
 a.navitem:hover { color: var(--text-1); border-bottom-color: rgba(50, 50, 50, 0.35); }
 a.navitem.active:hover { color: var(--action-on-beige); border-bottom-color: var(--action-on-beige); }
 .topnav .avatar { background: var(--bg); color: var(--text-1); }
-.user { margin-left: auto; display: flex; align-items: center; gap: 10px; font: 600 14px/21px var(--font-body); }
+.user { margin-left: 8px; display: flex; align-items: center; gap: 10px; font: 600 14px/21px var(--font-body); }
 
 .backlink {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 0;
