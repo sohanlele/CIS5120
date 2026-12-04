@@ -39,7 +39,10 @@ function migrate(state: DemoState): DemoState {
       let slotId = t.slotId;
       if (t.stage === 'planning') slotId = state.selectedSlotId ?? slotId; // drafts used to read the shared picker
       if (id === TOUR_B_ID && slotId === 'thu12') slotId = 'chestnut-thu12';
-      return [id, { ...t, slotId }];
+      // a tour requested without a plan used to keep counting from the discarded sample pins (first live question was "3")
+      const hasQuestions = Object.values(state.questions).some((q) => q.tourId === id);
+      const nextPinNumber = t.noPlan && !hasQuestions ? 1 : t.nextPinNumber;
+      return [id, { ...t, slotId, nextPinNumber }];
     }),
   );
   // seeded chat history used to promise Saturday; keep it neutral so it never contradicts the chosen time

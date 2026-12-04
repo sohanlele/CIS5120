@@ -269,6 +269,20 @@ async function noOverflow(page) {
   await page.waitForURL('**/review');
   check('review lists the Building hallway with the question', /Building hallway/.test(await text(page.locator('main'))));
 
+  // ── requesting without a plan, then asking live: the first question is request 1 ──
+  await fresh(page);
+  await page.getByRole('button', { name: /Request tour without a plan/ }).click();
+  await page.waitForURL('**/requested');
+  await goLive(page);
+  await seekLive(page, 13);
+  await clickVideo(page, 0.5, 0.5);
+  await page.getByTestId('save-as-question').click();
+  await clickPlan(page, 'live-plan', 330, 120);
+  check('no-plan tour: the first live question is labelled Request 1', /Request 1 · at/.test(await text(page.getByTestId('live-composer'))), await text(page.getByTestId('live-composer')));
+  await page.getByLabel('Question text').fill('Is there a door code?');
+  await page.getByRole('button', { name: 'Save question' }).click();
+  check('no-plan tour: it saves as pin 1 and the list shows one request', (await page.getByTestId('live-request-count').textContent()) === 'Your requests · 1' && (await page.getByTestId('live-req-1').count()) === 1);
+
   check('no uncaught page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close();
   const failed = results.filter((r) => !r.ok).length;

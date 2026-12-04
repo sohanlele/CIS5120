@@ -298,6 +298,8 @@ export function reducer(s: DemoState, a: Action): DemoState {
             noPlan: a.type === 'REQUEST_NO_PLAN',
             planSentAt: a.type === 'SEND_PLAN' ? at : null,
             requestedAt: tour.requestedAt ?? at,
+            // no requests remain, so the first question asked live is request 1
+            ...(a.type === 'REQUEST_NO_PLAN' ? { nextPinNumber: 1 } : {}),
           },
         },
       };

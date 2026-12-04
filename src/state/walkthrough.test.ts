@@ -142,3 +142,28 @@ describe('older saves keep their recording', () => {
     expect(questionsForTour(next, A).at(-1)).toMatchObject({ roomId: 'kitchen', spotLabel: 'stove' });
   });
 });
+
+describe('request without a plan', () => {
+  it('numbers the first live question 1, not 3', () => {
+    const s = run(createInitialState(), { type: 'REQUEST_NO_PLAN', tourId: A }, { type: 'START_LIVE', tourId: A });
+    expect(questionsForTour(s, A)).toHaveLength(0);
+    expect(s.tours[A].nextPinNumber).toBe(1);
+    const next = run(s, { type: 'ADD_QUESTION', tourId: A, text: 'Is there a door code?', plan: planPoint(330, 120), source: 'live', video: { point: { x: 0.5, y: 0.5 }, time: 13 } });
+    expect(questionsForTour(next, A).map((q) => q.pinNumber)).toEqual([1]);
+    expect(next.tours[A].nextPinNumber).toBe(2);
+  });
+
+  it('a sent plan keeps counting after its pins', () => {
+    const s = run(createInitialState(), { type: 'SEND_PLAN', tourId: A });
+    expect(s.tours[A].nextPinNumber).toBe(3);
+  });
+});
+
+describe('saved no-plan tours from before the fix', () => {
+  it('load with the next question numbered 1', () => {
+    const s = run(createInitialState(), { type: 'REQUEST_NO_PLAN', tourId: A });
+    const old = { ...s, tours: { ...s.tours, [A]: { ...s.tours[A], nextPinNumber: 3 } } };
+    const loaded = loadState({ getItem: (k: string) => (k === STORAGE_KEY ? JSON.stringify(old) : null) });
+    expect(loaded.tours[A].nextPinNumber).toBe(1);
+  });
+});
