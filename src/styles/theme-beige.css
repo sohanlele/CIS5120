@@ -1,4 +1,5 @@
-/* Visual refresh round 3 — "beige and dark grey" (Hostinger website color schemes example).
+/* Visual refresh round 3–4 — "beige and dark grey" (Hostinger website color schemes example) with an ocean-blue
+   accent for the primary action, active nav, selected controls and focus, and brown only for the wordmark's "By".
    First pass is scoped to the navbar (.topnav.theme-beige) and the listing page (main.theme-beige),
    so other screens keep their current styling until this is reviewed. Status colours and the
    renter sticky-note yellow are not overridden here. */
@@ -11,6 +12,13 @@
   --warm-text-2: #66605c;
   --warm-text-on-beige: #55504c; /* #66605C is 4.1:1 on beige; this is 5.3:1 */
   --warm-border: #d8d0ca;
+
+  /* round 4 accents */
+  --ocean: #2d869b;
+  --ocean-dark: #216a7b; /* white text 6.2:1 */
+  --ocean-hover: #195564; /* white text 8.3:1; also nav text on beige, 5.6:1 */
+  --ocean-50: #e8f2f4;
+  --brown: #704122; /* wordmark "By" only: 5.6:1 on beige */
 }
 
 .theme-beige {
@@ -25,11 +33,11 @@
   --text-2: var(--warm-text-2);
   --text-3: var(--warm-text-2);
 
-  /* actions: dark grey, selected = beige fill + dark grey border */
-  --action: var(--dark-gray);
-  --action-hover: var(--dark-gray-hover);
-  --action-50: var(--beige);
-  --focus: var(--dark-gray);
+  /* actions: ocean blue primary; selected = pale blue fill + blue border */
+  --action: var(--ocean-dark);
+  --action-hover: var(--ocean-hover);
+  --action-50: var(--ocean-50);
+  --focus: var(--ocean-dark);
 
   /* no clay or navy on this page: accents fall back to dark grey on beige */
   --clay: var(--dark-gray);
@@ -41,25 +49,30 @@
 
 /* page background behind the listing */
 body:has(main.theme-beige) { background: var(--warm-white); }
+main.theme-beige { color: var(--text-1); }
 
 /* navbar */
 .topnav.theme-beige { background: var(--beige); border-bottom-color: #cdbfb6; color: var(--dark-gray); }
-.topnav.theme-beige .wordmark,
-.topnav.theme-beige .wordmark span { color: var(--dark-gray); }
+.topnav.theme-beige .wordmark { color: var(--dark-gray); }
+.topnav.theme-beige .wordmark span { color: var(--brown); }
 .topnav.theme-beige .navitem { color: var(--dark-gray); font-weight: 500; }
 .topnav.theme-beige a.navitem:hover { color: var(--dark-gray); border-bottom-color: rgba(50, 50, 50, 0.35); }
-.topnav.theme-beige .navitem.active { color: var(--dark-gray); border-bottom-color: var(--dark-gray); font-weight: 600; }
+.topnav.theme-beige .navitem.active { color: var(--ocean-hover); border-bottom-color: var(--ocean-hover); font-weight: 600; }
 .topnav.theme-beige .avatar { background: var(--warm-white); color: var(--dark-gray); }
-.topnav.theme-beige :focus-visible { outline-color: var(--dark-gray); outline-offset: -2px; }
+.topnav.theme-beige :focus-visible { outline-color: var(--ocean-dark); outline-offset: -2px; }
 
 /* listing: the planning panel is clearly beige, its button stays dark grey */
 .theme-beige .plan-cta { background: var(--beige); border-left: 0; --text-2: var(--warm-text-on-beige); }
 .theme-beige .plan-cta .plan-thumb { box-shadow: 0 0 0 1px #cdbfb6; }
 
-/* time slots: unselected white + subtle border; selected beige fill + dark grey border + checkmark */
+/* time slots: unselected white + subtle border; selected pale blue + blue border + blue checkmark, dark grey text */
 .theme-beige .slot.secondary { background: var(--surface); border-color: var(--border); color: var(--text-1); }
 .theme-beige .slot.secondary:hover:not(:disabled) { background: var(--surface-muted); border-color: var(--border-strong); }
-.theme-beige .slot.toggled { background: var(--beige); border-color: var(--dark-gray); color: var(--dark-gray); }
+.theme-beige .slot.toggled { background: var(--ocean-50); border-color: var(--ocean-dark); color: var(--dark-gray); }
+.theme-beige .slot.toggled svg { color: var(--ocean-dark); }
+
+/* links and text buttons stay dark grey: the blue is for the primary action and selected controls */
+.theme-beige .linkish, .theme-beige .btn.ghost, .theme-beige .backlink { color: var(--dark-gray); }
 
 /* secondary buttons: white, dark grey text, subtle border */
 .theme-beige .btn.secondary { background: var(--surface); border-color: var(--border-strong); color: var(--dark-gray); }
