@@ -35,11 +35,19 @@ const COLOR_GROUPS: [string, [string, string][]][] = [
     ],
   ],
   [
-    'Actions',
+    'Ink blue · primary',
     [
-      ['Primary button', '--action'],
+      ['Primary button, active nav, links', '--action'],
       ['Primary hover', '--action-hover'],
-      ['Focus outline', '--focus'],
+      ['Pale blue', '--action-50'],
+    ],
+  ],
+  [
+    'Burnt clay · secondary',
+    [
+      ['Clay (wordmark, section icons)', '--clay'],
+      ['Dark clay (small text)', '--clay-ink'],
+      ['Pale clay (planning panel, top pick)', '--clay-50'],
     ],
   ],
   [
@@ -53,8 +61,8 @@ const COLOR_GROUPS: [string, [string, string][]][] = [
   [
     'Guide annotations',
     [
-      ['Guide accent', '--guide'],
-      ['Guide pale', '--guide-50'],
+      ['Guide text and icons', '--guide'],
+      ['Guide background', '--guide-50'],
     ],
   ],
   [
@@ -80,7 +88,7 @@ export function HelloStyles() {
     <main className="page col gap24">
       <div>
         <h1 className="t-h1">Hello styles</h1>
-        <p className="t-body muted">Visual-refresh styles: white and charcoal, yellow for renter questions, slate blue for the guide’s annotations.</p>
+        <p className="t-body muted">Visual-refresh styles: warm ivory, ink blue and burnt clay; yellow only for renter questions; pale blue for the guide’s annotations.</p>
       </div>
 
       <section className="card pad col gap12">
@@ -166,6 +174,37 @@ export function HelloStyles() {
           ))}
           <PinBadge n={6} inline focused />
           <ObservationMarker />
+        </div>
+        <h3 className="t-h3">Accents</h3>
+        <div className="row gap12 wrap-items">
+          <span className="wordmark">
+            Near<span>By</span>
+          </span>
+          <span className="chip clay">
+            <Icon name="star" size={13} /> Top pick for you
+          </span>
+          <span className="clay row">
+            <Icon name="home" size={20} />
+          </span>
+          <button type="button" className="btn sm pill slot toggled">
+            Sat 14 · 10 AM <Icon name="check" size={14} />
+          </button>
+          <button type="button" className="linkish">
+            Important link
+          </button>
+        </div>
+        <div className="plan-cta row gap12">
+          <div className="col gap8 grow">
+            <div className="t-body-strong row gap4">
+              <span className="clay row">
+                <Icon name="pin" size={16} />
+              </span>
+              Plan your tour on the floor plan
+            </div>
+            <button type="button" className="btn primary self-start">
+              <Icon name="pin" /> Plan your tour
+            </button>
+          </div>
         </div>
         <h3 className="t-h3">Source labels</h3>
         <div className="row gap12 wrap-items">

@@ -7,8 +7,8 @@ saved in `localStorage`. The live tour and the recording use the team's real 34-
 
 > The renter in the sample data is **Justin**; the guide is **Aisha**.
 
-> **`visual-refresh` branch.** A styling-only alternative to `main` (white and charcoal, yellow only for renter
-> questions, slate blue for the guide's annotations, Inter throughout). Same layouts, features, copy and
+> **`visual-refresh` branch.** A styling-only alternative to `main` (warm ivory, ink blue and burnt clay; yellow
+> only for renter questions; pale blue for the guide's annotations; Inter throughout). Same layouts, features, copy and
 > interactions. It saves to its own `localStorage` key, so it never touches `main`'s saved tours. The prompt is
 > in [`docs/VISUAL-REFRESH-PROMPT.md`](docs/VISUAL-REFRESH-PROMPT.md).
 

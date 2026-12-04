@@ -111,7 +111,7 @@ export function EndedPage() {
               </div>
             ))}
             {observations.map((o) => (
-              <button key={o.id} type="button" className="req" onClick={() => navigate(`/tours/${tour.id}/moment/o/${o.id}`)}>
+              <button key={o.id} type="button" className="req guide-row" onClick={() => navigate(`/tours/${tour.id}/moment/o/${o.id}`)}>
                 <ObservationMarker />
                 <span className="grow">
                   <span className="t-caption muted block">{locationLabel(o.roomId, o.spotLabel)}</span>

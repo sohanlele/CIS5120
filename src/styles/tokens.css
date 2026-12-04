@@ -1,41 +1,48 @@
-/* Semantic design tokens — visual-refresh branch (docs/VISUAL-REFRESH-PROMPT.md).
-   Mostly white and charcoal; yellow only marks renter questions; slate blue marks the guide's annotations. */
+/* Semantic design tokens — visual-refresh branch (docs/VISUAL-REFRESH-PROMPT.md, round 2).
+   Warm ivory base, ink blue primary, burnt clay secondary; yellow only marks renter questions;
+   pale blue with ink-blue text marks the guide's annotations. */
 :root {
-  /* surfaces and text */
-  --bg: #f7f7f5;
+  /* base: warm ivory */
+  --bg: #f7f3ec;
   --surface: #ffffff;
-  --surface-muted: #f0f1ee;
-  --border: #dde0da;
-  --border-strong: #c3c7c0;
-  --control-border: #8a8e88; /* inputs: 3.3:1 against white */
+  --surface-muted: #f0ece5;
+  --border: #ded8ce;
+  --border-strong: #c9c1b4;
+  --control-border: #8a8378; /* inputs: 3.2:1 against white */
 
-  --text-1: #202320;
-  --text-2: #626661;
-  --text-3: #676b66;
+  --text-1: #252a2e;
+  --text-2: #62666a;
+  --text-3: #64686c;
 
-  /* actions (charcoal) */
-  --action: #252823;
-  --action-hover: #393e36;
+  /* primary accent: ink blue (primary buttons, active nav, selected slots, important links) */
+  --action: #283c50;
+  --action-hover: #1e2f40;
   --action-ink: #ffffff;
-  --focus: #4f6b8a;
+  --action-50: #eaf0f5;
+  --focus: #283c50;
+
+  /* secondary accent: burnt clay (wordmark, listing section icons, planning panel, top-pick badge) */
+  --clay: #b96943;
+  --clay-ink: #8a4529;
+  --clay-50: #f7e9de;
 
   /* renter questions: sticky notes and pins */
   --sticky: #fff1a8;
   --sticky-border: #d6be5a;
   --sticky-ink: #463d18;
 
-  /* guide (Aisha) annotations */
-  --guide: #40566e;
-  --guide-50: #edf1f5;
-  --guide-tint: rgba(64, 86, 110, 0.12);
+  /* guide (Aisha) annotations: pale blue with ink-blue text */
+  --guide: #283c50;
+  --guide-50: #eaf0f5;
+  --guide-tint: rgba(40, 60, 80, 0.1);
 
   /* status */
   --ok: #245c43;
   --ok-50: #eaf3ec;
   --warn: #805315;
   --warn-50: #fbf2dd;
-  --pending: #626661;
-  --pending-50: #f0f1ee;
+  --pending: #62666a;
+  --pending-50: #f0ece5;
   --danger: #b42318;
   --danger-50: #fdeceb;
 
@@ -45,7 +52,7 @@
   --map-park: #dce8d3;
   --map-road: #ffffff;
 
-  --demo: #202320;
+  --demo: #252a2e;
   --radius: 8px;
   --radius-sm: 6px;
 

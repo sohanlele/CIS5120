@@ -23,7 +23,7 @@ export function roomHighlights(rooms: RoomSummary[]): RoomHighlight[] {
   return rooms.map((r) => {
     const unresolved = r.counts.couldntVerify + r.counts.notAnswered > 0;
     const tone = unresolved ? 'attention' : r.counts.answered ? 'selected' : 'muted';
-    const chipClass = unresolved ? 'couldnt_verify' : r.counts.answered ? 'answered' : 'listing';
+    const chipClass = unresolved ? 'couldnt_verify' : r.counts.answered ? 'answered' : 'guide';
     return {
       roomId: r.roomId,
       tone,

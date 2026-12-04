@@ -194,7 +194,7 @@ export function ReviewOverview() {
               <div className="col gap8">
                 <div className="t-caption-strong muted">Added by {GUIDE.firstName} · not one of your questions</div>
                 {observations.map((o) => (
-                  <button key={o.id} type="button" className="req" disabled={!hasRecording} onClick={() => navigate(`/tours/${tour.id}/moment/o/${o.id}`)}>
+                  <button key={o.id} type="button" className="req guide-row" disabled={!hasRecording} onClick={() => navigate(`/tours/${tour.id}/moment/o/${o.id}`)}>
                     <ObservationMarker />
                     <span className="grow">
                       <span className="t-caption muted block">

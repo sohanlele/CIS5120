@@ -15,7 +15,7 @@
 .listing-row > .t-body-strong { width: 27%; min-width: 120px; }
 .listing-disclaimer { margin: 4px 0 12px; }
 .sticky-aside { position: sticky; top: 88px; }
-.plan-cta { padding: 12px; border-radius: var(--radius); background: var(--surface-muted); }
+.plan-cta { padding: 12px 12px 12px 14px; border-radius: var(--radius); background: var(--clay-50); border-left: 3px solid var(--clay); }
 .slot.secondary { font-weight: 500; }
 
 /* Plan editor */
@@ -81,10 +81,10 @@
 
 /* Compare */
 .pick { padding: 12px; cursor: pointer; }
-.pick.checked { background: var(--surface-muted); border-color: var(--text-1); }
+.pick.checked { background: var(--action-50); border-color: var(--action); }
 .pick.unavailable { opacity: 0.7; cursor: not-allowed; }
 .pick.unavailable .t-h3 { color: var(--text-3); }
-.pick input { width: 20px; height: 20px; accent-color: var(--text-1); }
+.pick input { width: 20px; height: 20px; accent-color: var(--action); }
 .pick img { width: 96px; height: 64px; object-fit: cover; border-radius: 6px; }
 .compare { overflow: hidden; }
 .compare table { width: 100%; border-collapse: collapse; table-layout: fixed; }

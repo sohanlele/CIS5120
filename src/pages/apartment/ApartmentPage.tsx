@@ -64,7 +64,7 @@ export function ApartmentPage() {
 
             <div className="col gap8">
               <div className="row">
-                <span className="chip solid">
+                <span className="chip clay">
                   <Icon name="star" size={13} /> Top pick for you
                 </span>
                 <span className="chip sample" data-testid="fictional-listing">
@@ -105,7 +105,9 @@ export function ApartmentPage() {
             {apt.sections.map((section) => (
               <section key={section.title} className="card listing-section">
                 <h2 className="t-h2 row">
-                  <Icon name={section.icon} size={20} />
+                  <span className="clay">
+                    <Icon name={section.icon} size={20} />
+                  </span>
                   {section.title}
                 </h2>
                 {section.rows.map((row) => {
@@ -158,7 +160,12 @@ export function ApartmentPage() {
                   <FloorPlanDrawing showFooter={false} />
                 </div>
                 <div className="col gap8 grow">
-                  <div className="t-body-strong">Plan your tour on the floor plan</div>
+                  <div className="t-body-strong row gap4">
+                    <span className="clay row">
+                      <Icon name="pin" size={16} />
+                    </span>
+                    Plan your tour on the floor plan
+                  </div>
                   <div className="t-caption muted">Pin questions to rooms and spots. {GUIDE.firstName} sees them during the live tour.</div>
                   <button type="button" className="btn primary self-start" onClick={planTour}>
                     <Icon name="pin" /> {planLabel}
