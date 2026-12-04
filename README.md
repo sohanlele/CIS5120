@@ -7,12 +7,10 @@ saved in `localStorage`. The live tour and the recording use the team's real 34-
 
 > The renter in the sample data is **Justin**; the guide is **Aisha**.
 
-> **`visual-refresh` branch.** A styling-only alternative to `main`: beige and dark grey (after the "beige and dark
-> grey" example in Hostinger's website colour schemes article) with an ocean-blue accent for primary actions,
-> active navigation, selected controls and focus; brown only in the wordmark; yellow only for renter questions;
-> Inter throughout. Same layouts, features, copy and
-> interactions. It saves to its own `localStorage` key, so it never touches `main`'s saved tours. The prompt is
-> in [`docs/VISUAL-REFRESH-PROMPT.md`](docs/VISUAL-REFRESH-PROMPT.md).
+> **Visual style.** Beige and dark grey (after the "beige and dark grey" example in Hostinger's website colour
+> schemes article) with an ocean-blue accent for primary actions, active navigation, selected controls and focus;
+> brown only in the wordmark; yellow only for renter questions; Inter throughout. The team approved it in place of
+> the earlier teal-and-white style; the prompts are in [`docs/VISUAL-REFRESH-PROMPT.md`](docs/VISUAL-REFRESH-PROMPT.md).
 
 ## Run it
 
@@ -154,7 +152,7 @@ scripts/           prepare-walkthrough.sh (crop + frames from the original video
   The walkthrough has no audio track; the control's tooltip and accessible description say so, and no sound
   was added.
   “Mic” is simulated (no call, no microphone access) and says so in its tooltip and accessible description.
-- **Persistence** – one state object in `localStorage` (`nearby-visual-refresh-state` on this branch; `main` uses `nearby-demo-state`), seeded only on first use. The
+- **Persistence** – one state object in `localStorage` (`nearby-demo-state`), seeded only on first use. The
   renter's name is never stored, so sessions saved under the old name show Justin without a reset; older saves
   are filled in with any new fields on load. **Recordings are versioned:** a tour stores which recording it
   belongs to (`Tour.mediaId`). Tours saved before the walkthrough was added keep `tour-a-recording` — the old
@@ -307,7 +305,7 @@ and drew the approximate layout from what the video shows. The legacy stand-in v
 from the Figma photos. The group owns all product and design decisions; review the code before
 submitting it as part of the assignment.
 
-On the `visual-refresh` branch, Claude also restyled the app over five rounds (tokens, shared component styles,
+Claude also restyled the app over five rounds (tokens, shared component styles,
 floor-plan drawing colours and the Hello styles page) from the prompts in `docs/VISUAL-REFRESH-PROMPT.md`. The
 palettes, colour roles and the choice of the final direction are the group's; Claude chose a few supporting
 neutrals for contrast (noted in `src/styles/tokens.css`).
