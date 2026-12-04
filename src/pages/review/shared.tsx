@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { SampleTourChip, StandInTourChip } from '../../components/StatusChip';
-import { isLegacyTour } from '../../state/recording';
+import { SampleTourChip } from '../../components/StatusChip';
 import { useNavigate } from 'react-router-dom';
 import { APARTMENTS, GUIDE, type ApartmentId } from '../../data/sampleData';
 import { locationLabel } from '../../data/floorPlan';
@@ -39,7 +38,6 @@ export function ReviewHeader({ tour, back }: { tour: Tour; back: ReactNode }) {
           )}
           {media ? 'Recorded tour' : 'Tour summary'} · {apt.shortTitle}
           {tour.isSample && <SampleTourChip />}
-          {isLegacyTour(tour) && <StandInTourChip />}
         </h1>
         <p className="t-body muted">
           {recordedLabel(tour)} at {tourSlot(tour).time}

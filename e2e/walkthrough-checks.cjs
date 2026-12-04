@@ -209,10 +209,10 @@ async function noOverflow(page) {
   const head = await text(page.locator('h1'));
   check('Chestnut is never called a recorded tour', /Tour summary/.test(head) && !/Recorded/.test(head) && /Toured Thu, Nov 12/.test(await text(page.locator('main'))));
 
-  // ── a tour saved before the walkthrough keeps its own recording ─────────
+  // ── a save made with the removed stand-in clip loads cleanly ───────────
   await page.evaluate((k) => {
     const s = JSON.parse(localStorage.getItem(k));
-    s.version = 1;
+    s.version = 2;
     const t = s.tours['tour-baltimore-1'];
     Object.assign(t, { mediaId: 'tour-a-recording', stage: 'completed', endedAt: 150, liveTime: 150 });
     for (const id of Object.keys(s.questions)) if (s.questions[id].tourId === t.id) delete s.questions[id];
@@ -228,24 +228,13 @@ async function noOverflow(page) {
   }, KEY);
   await page.goto(BASE + '/tours');
   await page.getByTestId('tour-list').waitFor();
-  check('an older saved tour is still listed, marked as the earlier stand-in recording', (await page.getByTestId(`tour-card-${A}`).getByTestId('standin-tour-chip').count()) === 1);
-  await page.goto(BASE + `/tours/${A}/moment/q/q-seed-window`);
-  await page.waitForFunction(() => document.querySelector('video')?.readyState >= 1);
-  await page.waitForTimeout(300);
-  const legacy = await page.evaluate(() => ({ src: document.querySelector('video').currentSrc, d: document.querySelector('video').duration, t: document.querySelector('video').currentTime }));
-  check('older tour still plays its stand-in clip at its old 1:05 moment', /tour-a-standin\.mp4$/.test(legacy.src) && Math.abs(legacy.d - 150) < 1 && Math.abs(legacy.t - 65) < 0.5, JSON.stringify(legacy));
-  const legacyNote = await text(page.getByTestId('recording-source'));
-  await page.goto(BASE + `/tours/${A}/review`);
-  await page.getByTestId('review-plan').waitFor();
-  check('older tour keeps its earlier floor plan and says so', /Earlier sample floor plan/.test(await page.getByTestId('review-plan').locator('svg').first().textContent()) && /Stand-in recording/.test(legacyNote));
   s = await state(page);
-  check('loading the older save did not reset it', s.version === 2 && s.tours[A].mediaId === 'tour-a-recording' && s.questions['q-seed-window'].answer.text.startsWith('Faces'));
-  await page.goto(BASE + '/');
-  await page.getByRole('button', { name: 'Plan your tour' }).click();
-  await page.waitForURL('**/plan');
-  s = await state(page);
-  const newest = s.tours[s.tourOrder[0]];
-  check('a new tour after the older one uses the walkthrough', newest.id !== A && newest.mediaId === 'tour-a-walkthrough-v2');
+  check('a stand-in save loads without errors and the Baltimore tour starts fresh on the walkthrough', s.version === 3 && s.tours[A].mediaId === 'tour-a-walkthrough-v2' && s.tours[A].stage === 'planning' && !s.questions['q-seed-window'] && !!s.questions['q-seed-windows'], JSON.stringify({ v: s.version, m: s.tours[A].mediaId, st: s.tours[A].stage }));
+  check('the sample tours are still listed', (await page.getByTestId('tour-card-tour-chestnut').count()) === 1 && (await page.getByTestId('tour-card-tour-pine').count()) === 1);
+  check('no stand-in wording anywhere in My tours', !/stand-in/i.test(await text(page.locator('main'))));
+  await page.goto(BASE + `/tours/${A}/plan`);
+  await page.getByTestId('plan-editor').waitFor();
+  check('the fresh tour opens on the walkthrough plan', /Approximate layout/.test(await page.getByTestId('plan-kind').textContent()));
 
   // ── a question asked while the video is still in the building hallway (0:01) ──
   await fresh(page);

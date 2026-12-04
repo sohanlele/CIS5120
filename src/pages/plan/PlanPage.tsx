@@ -179,7 +179,7 @@ export function PlanPage() {
                 {sent ? 'Plan sent · choose “Edit plan” to change it' : (hint ?? defaultHint)}
               </span>
               <span className="chip listing" data-testid="plan-kind">
-                <Icon name="info" size={13} /> {tourLayoutId(tour) === 'standin' ? 'Earlier sample floor plan' : 'Approximate layout · not to scale'}
+                <Icon name="info" size={13} /> Approximate layout · not to scale
               </span>
             </div>
             <FloorPlan

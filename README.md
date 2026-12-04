@@ -20,7 +20,7 @@ From a fresh checkout (Node 20+):
 npm ci                   # exact versions from package-lock.json, including Playwright
 npm run browsers:install # = npx playwright install chromium — one-time download of the test browser
 npm run dev              # http://localhost:5173
-npm test                 # Vitest – state, derived counts, persistence, walkthrough data, legacy saves (47 tests)
+npm test                 # Vitest – state, derived counts, persistence, walkthrough data, older saves (50 tests)
 npm run lint             # oxlint
 npm run build            # type-check + production build into dist/
 npm run preview          # serve the production build on http://localhost:4173
@@ -33,7 +33,7 @@ npm run test:e2e -- http://localhost:5173   # all four suites below, one after a
 npm run test:browser -- <url>               # main flow (e2e/browser-checks.cjs)
 npm run test:regressions -- <url>           # fixes from user testing
 npm run test:navigation -- <url>            # My tours, Shortlist, schedules
-npm run test:walkthrough -- <url>           # the real video, plan, answers, legacy saves
+npm run test:walkthrough -- <url>           # the real video, plan, answers, older saves
 ```
 
 Routes worth knowing:
@@ -65,7 +65,7 @@ src/hooks/         video sizing/playback hooks
 src/pages/         one folder or file per screen (apartment, plan, live, review, compare, …)
 src/styles/        design tokens from Figma, base layout, components, screens
 e2e/               Playwright browser checks (run-all.cjs runs every suite)
-scripts/           prepare-walkthrough.sh (crop + frames from the original video), make-standin-video.sh (legacy clip)
+scripts/           prepare-walkthrough.sh (crop + frames from the original video)
 ```
 
 ## What is implemented
@@ -154,11 +154,10 @@ scripts/           prepare-walkthrough.sh (crop + frames from the original video
   “Mic” is simulated (no call, no microphone access) and says so in its tooltip and accessible description.
 - **Persistence** – one state object in `localStorage` (`nearby-demo-state`), seeded only on first use. The
   renter's name is never stored, so sessions saved under the old name show Justin without a reset; older saves
-  are filled in with any new fields on load. **Recordings are versioned:** a tour stores which recording it
-  belongs to (`Tour.mediaId`). Tours saved before the walkthrough was added keep `tour-a-recording` — the old
-  2:30 stand-in clip, its floor plan, sample answers and timestamps — and are marked “Earlier stand-in
-  recording” in My tours and on their review, so an old answer at 1:05 still opens 1:05 of the clip it was
-  recorded in. Every new tour uses `tour-a-walkthrough-v2`. Nothing is reset when an older save loads.
+  are filled in with any new fields on load. A tour stores which recording it belongs to (`Tour.mediaId`); every
+  tour uses the walkthrough (`tour-a-walkthrough-v2`). An early prototype used a stand-in clip built from the
+  design stills; it has been removed, and a tour saved with it (`tour-a-recording`) is replaced with a fresh
+  start when the save loads, leaving everything else in the save as it was.
 - **Sample tours** – Chestnut St (completed) and Pine St (requested) are prebuilt and labelled “Sample tour”
   in My tours, the comparison and their own pages. They have no listing, floor plan, recording or booking:
   Chestnut's page is a “Tour summary” (not “Recorded tour”) showing its photos and stills; Pine's
@@ -169,7 +168,7 @@ scripts/           prepare-walkthrough.sh (crop + frames from the original video
 ## What is simulated
 
 - The **live tour** replays the prerecorded walkthrough; the header says “Demo simulation · prerecorded
-  walkthrough”. (Tours saved with the old stand-in clip say “stand-in clip” instead.)
+  walkthrough”.
 - **Aisha’s actions** (checking, answers, couldn’t verify, observation, tour end) come only from the
   PROTOTYPE chips. Her focus acknowledgement (“Received by Aisha”) appears immediately, as in Figma L2.
 - **Sample answers** are attached only to the two seeded questions and to a kitchen question whose text is
@@ -204,7 +203,6 @@ Everything time-based is in `src/data/media.ts`:
 | `WALKTHROUGH_VIDEO.shots` | hallway 0–5 · kitchen 5–11 · dining 11–12.5 · living 12.5–14 · laundry closet 14–16 · living 16–17 · kitchen 17–20 · living 20–23 · bedroom 23–34.52 |
 | `MOMENTS` | windows 20.5 · microwave 18.25 · kitchen tap 9.5 · washer/dryer 15 (x/y are fractions of the cropped picture) |
 | `FRAMES` | the 12 extracted frames and the time each was taken at |
-| `STANDIN_VIDEO`, `LEGACY_MOMENTS` | the old 2:30 stand-in clip and its moments, kept only for tours saved with it |
 
 **Not in the footage** (so the app doesn't claim it): the bathroom (only glimpsed through a doorway), the
 building exterior, any measurement, which way the windows face, and running water. The Chestnut St and
@@ -261,18 +259,18 @@ Verified from a clean clone of the repo: `npm ci` (no globally installed package
 `npm run preview`. (In the environment used, the Chromium build matching Playwright 1.63.0 was already present,
 so `npm run browsers:install` had nothing to download.)
 
-- `npm test` → 47/47 Vitest tests in four files:
+- `npm test` → 50/50 Vitest tests in four files:
   `reducer.test.ts` (seed questions, room/spot derivation, clicks outside the drawn rooms, pin numbering after
   deletion, undo, exact-text sample matching, no-plan, focus vs checking, custom questions stay pending,
   observation counts, end early, finish without recreating deletions, follow-up dedupe, comparison rows,
   persistence/reset); `regressions.test.ts` (Justin, older saves, early-end progress, recording clamp, no
   invented moments, comparison moment links, “View still”, follow-up labels, derived counts);
   `navigation.test.ts` (several tours, per-tour schedules and clocks, shortlist); `walkthrough.test.ts`
-  (duration 34.52 / no stand-in / no audio, contiguous shots ending at the file's end, room order with returns
+  (duration 34.52 / only recording / no audio, contiguous shots ending at the file's end, room order with returns
   and no bathroom, every moment inside the video and in the right room, replies with no measurements or
   old-apartment claims, listing/evidence images are walkthrough frames, seeded pins land on their spots, a full
-  tour's results, a version-1 save keeping the stand-in clip, plan and 1:05 moment without a reset, new tours
-  using the walkthrough, a legacy draft keeping its own plan).
+  tour's results, a save made with the removed stand-in clip loading as a fresh Baltimore tour with everything
+  else kept, saves without it left unchanged, and live-question numbering after a no-plan request).
 - `npm run test:browser` → 102/102 (`e2e/browser-checks.cjs`): plan editing, no-plan path, chat, live feed
   with the real file, side-bar clicks ignored, pointer placement holding the feed and dismissal resuming it,
   the composer keeping it paused and saving resuming it with the pointer's timestamp, live questions, resize, focus switching, answers, observation, leaving, finishing,
@@ -284,25 +282,25 @@ so `npm run browsers:install` had nothing to download.)
   warnings; every control reachable above the demo strip at 1280×800 and 1440×900.
 - `npm run test:navigation` → 41/41 (`e2e/navigation-checks.cjs`): every schedule through the whole flow,
   two tours kept apart through refresh, Shortlist, comparison selection, layouts at 1280 and 1440.
-- `npm run test:walkthrough` → 44/44 (`e2e/walkthrough-checks.cjs`): listing frames and fictional-info label,
+- `npm run test:walkthrough` → 49/49 (`e2e/walkthrough-checks.cjs`): listing frames and fictional-info label,
   removed dead links, approximate-layout labels with no measurements/compass/bathroom, the cropped 608×720
   file at 34.52 s with `object-fit: contain`, no stand-in wording, Audio's “no audio track” description, the
   pointer staying on the same picture spot across resizes, each seeded answer with its frame and timestamp,
   water pressure “couldn't verify” with the exact reason, no answer for similar wording, the washer/dryer
   observation, sticky notes after the feed ends, the recorded timeline and answer note position, picture
   proportions and no overflow at 1280×800 and 1440×900, sample-tour labels, Chestnut never being called a
-  recorded tour and its stills not claiming a recorded moment, and a version-1 save in the
-  browser still playing the stand-in clip at 1:05 with its old plan while new tours use the walkthrough.
+  recorded tour and its stills not claiming a recorded moment, a save made with the removed stand-in clip
+  loading cleanly as a fresh tour on the walkthrough plan, a hallway question at 0:01, and a no-plan tour's
+  first live question being Request 1.
 
 ## AI code attribution
 
 This codebase was written by **Claude (Anthropic), via Claude Code**, from the group’s Figma design and the
 group's written prompts (an initial build, then rounds of fixes from user testing, navigation, and the real walkthrough video).
-Design tokens, icon paths, the original floor plan geometry, copy and sample photos were extracted from the
+Design tokens, icon paths, copy and sample photos were extracted from the
 Figma file with read-only Figma MCP calls; the Figma file was not modified. The walkthrough video was filmed by
 the team; Claude cropped and re-encoded it and extracted frames with ffmpeg (`scripts/prepare-walkthrough.sh`),
-and drew the approximate layout from what the video shows. The legacy stand-in video was generated with ffmpeg
-from the Figma photos. The group owns all product and design decisions; review the code before
+and drew the approximate layout from what the video shows. The group owns all product and design decisions; review the code before
 submitting it as part of the assignment.
 
 Claude also restyled the app over five rounds (tokens, shared component styles,

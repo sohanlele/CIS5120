@@ -15,7 +15,6 @@
   border-bottom: 2px solid transparent;
 }
 .navitem.active { color: var(--action-on-beige); border-bottom-color: var(--action-on-beige); font-weight: 600; }
-.navitem.inert { cursor: default; }
 a.navitem:hover { color: var(--text-1); border-bottom-color: rgba(50, 50, 50, 0.35); }
 a.navitem.active:hover { color: var(--action-on-beige); border-bottom-color: var(--action-on-beige); }
 .topnav .avatar { background: var(--bg); color: var(--text-1); }
@@ -27,7 +26,6 @@ a.navitem.active:hover { color: var(--action-on-beige); border-bottom-color: var
   text-decoration: none; background: none; border: 0;
 }
 .backlink:hover { text-decoration: underline; }
-.backlink.inert { cursor: default; opacity: 0.6; text-decoration: none; }
 
 .avatar {
   width: 32px; height: 32px; flex: none; border-radius: 50%;

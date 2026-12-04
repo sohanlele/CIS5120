@@ -2,8 +2,6 @@ import {
   CHAT_AFTER_REQUEST,
   CHAT_SEED,
   GUIDE,
-  LEGACY_OPTIONAL_SAMPLE_QUESTIONS,
-  LEGACY_SEED_QUESTIONS,
   OPTIONAL_SAMPLE_QUESTIONS,
   SAMPLE_GUIDE_EVENTS,
   SAMPLE_OBSERVATIONS,
@@ -24,21 +22,20 @@ const tourStart = (s: DemoState, tourId: string) => slotById(s.tours[tourId]?.sl
 import type { ChatMessage, DemoState, Evidence, FollowUp, Point, Question, Tour } from './types';
 
 /**
- * 2 = the real walkthrough replaced the stand-in clip for new tours. Version-1 saves load unchanged:
- * their tours keep mediaId 'tour-a-recording', so they keep the stand-in clip, its plan and timestamps.
+ * 2 = the real walkthrough replaced the stand-in clip for new tours.
+ * 3 = the stand-in clip was removed; tours saved with it are replaced with a fresh start on load.
  */
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
 
 /** Exact-text match against configured sample questions (never keyword matching). */
-export function matchSampleKey(roomId: string, text: string, layoutId = 'walkthrough'): { sampleKey: string; topic: Question['topic'] } | null {
+export function matchSampleKey(roomId: string, text: string): { sampleKey: string; topic: Question['topic'] } | null {
   const n = norm(text);
-  const legacy = layoutId === 'standin';
-  for (const seed of legacy ? LEGACY_SEED_QUESTIONS : SEED_QUESTIONS) {
+  for (const seed of SEED_QUESTIONS) {
     if (seed.roomId === roomId && norm(seed.text) === n) return { sampleKey: seed.sampleKey, topic: seed.topic };
   }
-  for (const opt of legacy ? LEGACY_OPTIONAL_SAMPLE_QUESTIONS : OPTIONAL_SAMPLE_QUESTIONS) {
+  for (const opt of OPTIONAL_SAMPLE_QUESTIONS) {
     if (opt.roomId === roomId && opt.matchTexts.some((t) => norm(t) === n)) return { sampleKey: opt.sampleKey, topic: opt.topic };
   }
   return null;
@@ -212,7 +209,7 @@ export function reducer(s: DemoState, a: Action): DemoState {
       if (!loc) return s; // outside the apartment
       const [id, idCounter] = nextId(s, 'q');
       const text = a.text.trim();
-      const match = matchSampleKey(loc.roomId, text, layoutId);
+      const match = matchSampleKey(loc.roomId, text);
       const taken = match && Object.values(s.questions).some((q) => q.tourId === tour.id && q.sampleKey === match.sampleKey);
       const q: Question = {
         id,
@@ -248,7 +245,7 @@ export function reducer(s: DemoState, a: Action): DemoState {
       const q = s.questions[a.id];
       if (!q || isBlank(a.text) || !editable(s.tours[q.tourId])) return s;
       const text = a.text.trim();
-      const match = matchSampleKey(q.roomId, text, tourLayoutId(s.tours[q.tourId]));
+      const match = matchSampleKey(q.roomId, text);
       const taken = match && Object.values(s.questions).some((o) => o.id !== q.id && o.tourId === q.tourId && o.sampleKey === match.sampleKey);
       return setQ(s, { ...q, text, sampleKey: match && !taken ? match.sampleKey : null, topic: match && !taken ? match.topic : null });
     }

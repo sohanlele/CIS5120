@@ -1,6 +1,6 @@
 // Sample content from the Figma page "hi-fi iteration 3 - renter only".
 // Screens read everything from here so the data can be swapped without touching UI code.
-import { FRAMES, LEGACY_MOMENTS, MOMENTS, PHOTOS, TOUR_A_VIDEO } from './media';
+import { FRAMES, MOMENTS, PHOTOS, TOUR_A_VIDEO } from './media';
 import { planPoint } from './floorPlan';
 import type { ChatMessage, DemoState, Evidence, Observation, Question, Tour } from '../state/types';
 
@@ -161,15 +161,6 @@ export const OPTIONAL_SAMPLE_QUESTIONS = [
   },
 ];
 
-/** Questions seeded for the old stand-in apartment — only matched for tours saved with that recording. */
-export const LEGACY_SEED_QUESTIONS = [
-  { sampleKey: 'window', text: 'Which direction does this face?', roomId: 'bedroom', topic: 'light' as const },
-  { sampleKey: 'outlets', text: 'Are there outlets here for my desk?', roomId: 'bedroom', topic: 'outlets' as const },
-];
-export const LEGACY_OPTIONAL_SAMPLE_QUESTIONS = [
-  { sampleKey: 'kitchen', roomId: 'kitchen', topic: 'water' as const, matchTexts: OPTIONAL_SAMPLE_QUESTIONS[0].matchTexts },
-];
-
 /** `checkFrom` is where the camera reaches that spot, so "starts checking" can move the feed there. */
 export type SampleGuideEvent =
   | {
@@ -215,36 +206,6 @@ export const SAMPLE_GUIDE_EVENTS: Record<string, SampleGuideEvent> = {
     reason: 'The clip doesn’t show the tap running.',
     moment: { time: MOMENTS.tap.time, video: MOMENTS.tap.video },
   },
-
-  // ── legacy stand-in apartment (tours saved before the walkthrough was added) ──
-  window: {
-    checkFrom: LEGACY_MOMENTS.window.checkFrom,
-    kind: 'answer',
-    text: 'Faces northeast — direct morning sun, quiet side street. Checked with my phone compass.',
-    shortText: 'Faces northeast — morning sun.',
-    moment: { time: LEGACY_MOMENTS.window.time, video: LEGACY_MOMENTS.window.video },
-    evidence: [
-      { kind: 'photo', image: PHOTOS.evWindowView, caption: 'View from the bedroom window', time: LEGACY_MOMENTS.window.time },
-      { kind: 'moment', image: PHOTOS.aBedroom, caption: 'Bedroom window', time: LEGACY_MOMENTS.window.time },
-    ],
-  },
-  outlets: {
-    checkFrom: LEGACY_MOMENTS.outlets.checkFrom,
-    kind: 'answer',
-    text: 'Yes — two outlets about 3 ft apart, both working (tested with a charger).',
-    shortText: 'Two outlets about 3 ft apart, both working',
-    moment: { time: LEGACY_MOMENTS.outlets.time, video: LEGACY_MOMENTS.outlets.video },
-    evidence: [
-      { kind: 'photo', image: PHOTOS.evOutlets, caption: 'Outlets on the bedroom wall by the desk', time: LEGACY_MOMENTS.outlets.time },
-      { kind: 'moment', image: PHOTOS.evOutlets, caption: 'Bedroom wall by desk', time: LEGACY_MOMENTS.outlets.time },
-    ],
-  },
-  kitchen: {
-    checkFrom: LEGACY_MOMENTS.kitchen.checkFrom,
-    kind: 'couldnt_verify',
-    reason: 'Building water was off for maintenance during the tour. Aisha offered to send a clip later.',
-    moment: { time: LEGACY_MOMENTS.kitchen.time, video: LEGACY_MOMENTS.kitchen.video },
-  },
 };
 
 export type SampleObservation = {
@@ -268,17 +229,7 @@ export const SAMPLE_OBSERVATIONS: Record<string, SampleObservation> = {
     video: { point: MOMENTS.laundry.video, time: MOMENTS.laundry.time },
     photo: FRAMES.laundry,
   },
-  standin: {
-    title: 'Small crack in the window frame',
-    detail: 'Hairline crack along the lower left corner of the frame.',
-    roomId: 'living',
-    spotLabel: 'window frame',
-    plan: planPoint(148, 466),
-    video: { point: LEGACY_MOMENTS.windowCrack.video, time: LEGACY_MOMENTS.windowCrack.time },
-    photo: PHOTOS.evWindowCrack,
-  },
 };
-export const SAMPLE_OBSERVATION = SAMPLE_OBSERVATIONS.walkthrough;
 
 export const CHAT_SEED: Omit<ChatMessage, 'id'>[] = [
   { from: 'renter', text: 'Hi Aisha! The listing mentions a roof deck. Could you check whether tenants can actually use it?', at: '3:10 PM', day: 'Monday, Nov 9' },

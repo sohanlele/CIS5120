@@ -1,4 +1,4 @@
-import { CHAT_SEED, TOUR_B_ID, buildSampleTourB } from '../data/sampleData';
+import { CHAT_SEED, TOUR_A_ID, TOUR_B_ID, buildSampleTourB } from '../data/sampleData';
 import { createInitialState, STATE_VERSION } from './reducer';
 import type { DemoState } from './types';
 
@@ -21,7 +21,7 @@ export function loadState(storage: Reader | null = browserStorage()): DemoState 
     const raw = storage?.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as DemoState;
-      if (parsed?.version >= 1 && parsed.version <= STATE_VERSION && parsed.tours && parsed.questions) return migrate(parsed);
+      if (parsed?.version >= 1 && parsed.version <= STATE_VERSION && parsed.tours && parsed.questions) return migrate(dropRemovedRecording(parsed));
     }
   } catch {
     // unreadable JSON falls through to a fresh seed
@@ -29,7 +29,47 @@ export function loadState(storage: Reader | null = browserStorage()): DemoState 
   return createInitialState();
 }
 
-/** Brings older saved sessions up to the current shape without dropping anything. */
+/** mediaId of the old stand-in clip, which was removed from the app. */
+const REMOVED_MEDIA_ID = 'tour-a-recording';
+
+/**
+ * Tours saved with the removed stand-in clip can't play any more, so they are taken out with their
+ * questions, notes, evidence and request messages. If that was the Baltimore tour, it comes back as
+ * a fresh planning tour (the same starting point as a first visit). Every other tour is untouched.
+ */
+export function dropRemovedRecording(state: DemoState): DemoState {
+  const gone = new Set(Object.values(state.tours).filter((t) => t.mediaId === REMOVED_MEDIA_ID).map((t) => t.id));
+  if (gone.size === 0) return state;
+  const fresh = createInitialState();
+  const tours = { ...state.tours };
+  const evidenceGone = new Set<string>();
+  const questions = Object.fromEntries(
+    Object.entries(state.questions).filter(([, q]) => {
+      if (!gone.has(q.tourId)) return true;
+      for (const id of q.answer?.evidenceIds ?? []) evidenceGone.add(id);
+      return false;
+    }),
+  );
+  for (const id of gone) delete tours[id];
+  let tourOrder = state.tourOrder.filter((id) => !gone.has(id));
+  if (gone.has(TOUR_A_ID)) {
+    tours[TOUR_A_ID] = fresh.tours[TOUR_A_ID];
+    for (const q of Object.values(fresh.questions)) if (q.tourId === TOUR_A_ID) questions[q.id] = q;
+    tourOrder = [TOUR_A_ID, ...tourOrder];
+  }
+  return {
+    ...state,
+    tours,
+    tourOrder,
+    questions,
+    observations: Object.fromEntries(Object.entries(state.observations).filter(([, o]) => !gone.has(o.tourId))),
+    evidence: Object.fromEntries(Object.entries(state.evidence).filter(([id]) => !evidenceGone.has(id))),
+    chat: state.chat.filter((m) => ![...gone].some((id) => m.id === `chat-req-${id}` || m.id === `chat-reply-${id}`)),
+    compareSelection: state.compareSelection.filter((id) => !gone.has(id)),
+  };
+}
+
+/** Brings older saved sessions up to the current shape. */
 function migrate(state: DemoState): DemoState {
   const questions = Object.fromEntries(
     Object.entries(state.questions).map(([id, q]) => [id, { ...q, guideMoment: q.guideMoment ?? null, followUps: q.followUps ?? [] }]),

@@ -1,12 +1,12 @@
 // Regression tests for the real walkthrough video: the recording, plan,
-// sample answers and timestamps must agree with each other, and older saves keep their own recording.
+// sample answers and timestamps must agree with each other; saves made with the removed stand-in clip load cleanly.
 import { describe, expect, it } from 'vitest';
 import { createInitialState, reducer, type Action } from './reducer';
 import { questionsForTour } from './selectors';
 import { loadState, STORAGE_KEY } from './persistence';
-import { isLegacyTour, questionMoment, recordedSegments, recordingEnd, tourLayoutId, tourMedia } from './recording';
-import { FRAMES, MOMENTS, PHOTOS, STANDIN_VIDEO, WALKTHROUGH_VIDEO, roomSegments, shotAt } from '../data/media';
-import { APARTMENTS, SAMPLE_GUIDE_EVENTS, SAMPLE_OBSERVATIONS, SEED_QUESTIONS, TOUR_A_ID } from '../data/sampleData';
+import { recordingEnd, tourMedia } from './recording';
+import { FRAMES, MOMENTS, VIDEOS, WALKTHROUGH_VIDEO, roomSegments, shotAt } from '../data/media';
+import { APARTMENTS, SAMPLE_GUIDE_EVENTS, SAMPLE_OBSERVATIONS, SEED_QUESTIONS, TOUR_A_ID, TOUR_B_ID } from '../data/sampleData';
 import { LAYOUTS, locateOnPlan, planPoint } from '../data/floorPlan';
 import type { DemoState } from './types';
 
@@ -17,7 +17,7 @@ const run = (s: DemoState, ...actions: Action[]) => actions.reduce(reducer, s);
 describe('walkthrough recording', () => {
   it('uses the real file’s length, no stand-in label and no audio', () => {
     expect(V.duration).toBe(34.52); // ffprobe of public/media/video/tour-a-walkthrough.mp4
-    expect(V.standIn).toBe(false);
+    expect(Object.keys(VIDEOS)).toEqual([V.id]); // the old stand-in clip is gone
     expect(V.hasAudio).toBe(false);
     expect(V.src).toMatch(/tour-a-walkthrough\.mp4$/);
   });
@@ -56,7 +56,6 @@ describe('walkthrough recording', () => {
     const apt = APARTMENTS.baltimore;
     const frames = Object.values(FRAMES) as string[];
     expect([apt.hero, ...apt.thumbs].every((src) => frames.includes(src))).toBe(true);
-    expect([apt.hero, ...apt.thumbs]).not.toContain(PHOTOS.aExterior);
     for (const key of ['windows', 'microwave']) {
       const ev = SAMPLE_GUIDE_EVENTS[key];
       if (ev.kind === 'answer') expect(ev.evidence.every((e) => frames.includes(e.image))).toBe(true);
@@ -95,51 +94,54 @@ describe('approximate layout', () => {
   });
 });
 
-describe('older saves keep their recording', () => {
-  /** A version-1 save: the tour finished with the stand-in clip and its old answer at 1:05. */
-  function v1Save() {
-    const s = createInitialState() as unknown as Record<string, unknown> & DemoState;
-    s.version = 1;
-    s.tours[A] = { ...s.tours[A], mediaId: 'tour-a-recording', stage: 'completed', endedAt: 150, liveTime: 150 };
+describe('saves made with the removed stand-in clip', () => {
+  /** A version-2 save whose Baltimore tour finished with the old stand-in clip (mediaId 'tour-a-recording'). */
+  function standinSave() {
+    const s = run(createInitialState(), { type: 'TOGGLE_SHORTLIST', apartmentId: 'baltimore' }, { type: 'TOGGLE_COMPARE', tourId: TOUR_B_ID });
+    s.version = 2;
+    s.tours[A] = { ...s.tours[A], mediaId: 'tour-a-recording', stage: 'completed', endedAt: 150, liveTime: 150, slotId: 'thu12' };
     for (const id of Object.keys(s.questions)) if (s.questions[id].tourId === A) delete s.questions[id];
     s.questions['q-seed-window'] = {
       id: 'q-seed-window', tourId: A, apartmentId: 'baltimore', pinNumber: 1, text: 'Which direction does this face?', roomId: 'bedroom',
       spotLabel: 'window', plan: planPoint(245, 24), source: 'plan', video: null, createdAt: '', status: 'answered', sampleKey: 'window',
       topic: 'light', focus: null, checkingAt: null, guideMoment: null, reason: null, followUps: [],
-      answer: { text: 'Faces northeast', shortText: 'Faces northeast', by: 'Aisha R.', at: '10:01 AM', tourTime: 65, moment: { time: 65, video: { x: 0.5, y: 0.4 } }, evidenceIds: [] },
+      answer: { text: 'Faces northeast', shortText: 'Faces northeast', by: 'Aisha R.', at: '10:01 AM', tourTime: 65, moment: { time: 65, video: { x: 0.5, y: 0.4 } }, evidenceIds: ['ev-old'] },
     };
+    s.evidence['ev-old'] = { id: 'ev-old', kind: 'moment', image: 'old.jpg', caption: 'old', time: 65 };
+    s.observations['obs-old'] = { ...Object.values(s.observations)[0], id: 'obs-old', tourId: A };
+    s.compareSelection = [A, TOUR_B_ID];
     return s;
   }
+  const load = (state: unknown) => loadState({ getItem: (k: string) => (k === STORAGE_KEY ? JSON.stringify(state) : null) });
 
-  it('loads without a reset and keeps the stand-in clip, its plan and its timestamps', () => {
-    const storage = { getItem: (k: string) => (k === STORAGE_KEY ? JSON.stringify(v1Save()) : null) };
-    const loaded = loadState(storage);
-    expect(loaded.version).toBe(2);
+  it('loads without crashing and gives the Baltimore tour a fresh start on the walkthrough', () => {
+    const loaded = load(standinSave());
+    expect(loaded.version).toBe(3);
     const tour = loaded.tours[A];
-    expect(isLegacyTour(tour)).toBe(true);
-    expect(tourMedia(tour)).toBe(STANDIN_VIDEO);
-    expect(tourLayoutId(tour)).toBe('standin');
-    const end = recordingEnd(tour, tourMedia(tour)!);
-    expect(end).toBe(150);
-    expect(questionMoment(loaded.questions['q-seed-window'], end)?.time).toBe(65);
-    expect(recordedSegments(tourMedia(tour)!, end).map((x) => x.roomId)).toContain('entry');
+    expect(tour.mediaId).toBe(V.id);
+    expect(tour.stage).toBe('planning');
+    expect(tourMedia(tour)).toBe(V);
+    expect(questionsForTour(loaded, A).map((q) => q.id).sort()).toEqual(['q-seed-microwave', 'q-seed-windows']);
+    expect(loaded.questions['q-seed-window']).toBeUndefined();
+    expect(loaded.evidence['ev-old']).toBeUndefined();
+    expect(loaded.observations['obs-old']).toBeUndefined();
+    expect(loaded.compareSelection).toEqual([TOUR_B_ID]);
+    expect(loaded.tourOrder[0]).toBe(A);
   });
 
-  it('new tours after the update use the walkthrough', () => {
-    const storage = { getItem: (k: string) => (k === STORAGE_KEY ? JSON.stringify(v1Save()) : null) };
-    const s = run(loadState(storage), { type: 'NEW_TOUR', apartmentId: 'baltimore' });
-    const fresh = s.tours[s.tourOrder[0]];
-    expect(fresh.mediaId).toBe(V.id);
-    expect(isLegacyTour(fresh)).toBe(false);
-    expect(s.tours[A].mediaId).toBe('tour-a-recording');
+  it('keeps everything else: the sample tours, shortlist and other saved data', () => {
+    const before = standinSave();
+    const loaded = load(before);
+    expect(loaded.tours[TOUR_B_ID]).toEqual(before.tours[TOUR_B_ID]);
+    expect(loaded.shortlist).toEqual(['baltimore']);
+    expect(questionsForTour(loaded, TOUR_B_ID)).toEqual(questionsForTour(before, TOUR_B_ID));
   });
 
-  it('a legacy draft keeps using its own plan for new pins', () => {
-    const s = createInitialState();
-    s.tours[A] = { ...s.tours[A], mediaId: 'tour-a-recording' };
-    // (479, 458) is the stove on the old plan; on the new layout it is nowhere near the stove
-    const next = run(s, { type: 'ADD_QUESTION', tourId: A, text: 'Gas or electric?', plan: planPoint(479, 458), source: 'plan' });
-    expect(questionsForTour(next, A).at(-1)).toMatchObject({ roomId: 'kitchen', spotLabel: 'stove' });
+  it('leaves saves without the stand-in clip exactly as they were', () => {
+    const s = run(createInitialState(), { type: 'SEND_PLAN', tourId: A }, { type: 'START_LIVE', tourId: A }, { type: 'FINISH_TOUR', tourId: A, duration: V.duration });
+    const loaded = load({ ...s, version: 2 });
+    expect(loaded.tours[A]).toEqual(s.tours[A]);
+    expect(questionsForTour(loaded, A)).toEqual(questionsForTour(s, A));
   });
 });
 

@@ -39,7 +39,6 @@ ul { list-style: none; margin: 0; padding: 0; }
 .ok { color: var(--ok); }
 .warn { color: var(--warn); }
 .guide-ink { color: var(--guide); }
-.rose { color: var(--danger); }
 .wrap { overflow-wrap: anywhere; word-break: break-word; }
 .center { text-align: center; }
 
