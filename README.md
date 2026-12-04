@@ -5,6 +5,9 @@ A working React + TypeScript + Vite implementation of the Figma page **“hi-fi 
 tour, reviews the recording by room, and compares two finished tours. Everything runs in the browser; data is
 saved in `localStorage`. The live tour and the recording use the team's real 34-second walkthrough video.
 
+**Live site:** https://nearby-renter.vercel.app — deployed on Vercel from `main` (see `vercel.json`); every push
+to `main` redeploys it. Each visitor's tours and notes are saved only in their own browser.
+
 > The renter in the sample data is **Justin**; the guide is **Aisha**.
 
 > **Visual style.** Beige and dark grey (after the "beige and dark grey" example in Hostinger's website colour
