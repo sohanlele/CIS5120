@@ -46,6 +46,11 @@ export function StickyComposer({ heading, sub, saveLabel, onSave, onCancel, bloc
           if (e.key === 'Escape') onCancel();
         }}
       />
+      {blockedReason && !blank && (
+        <div className="t-caption composer-blocked" role="status" data-testid="composer-blocked">
+          {blockedReason}
+        </div>
+      )}
       <div className="row end" style={{ marginTop: 10 }}>
         <button type="button" className="btn ghost sm" onClick={onCancel}>
           Cancel

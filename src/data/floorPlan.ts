@@ -16,7 +16,8 @@ export const PLAN_H = 530;
 type Rect = { x: number; y: number; w: number; h: number };
 export type Room = { id: string; name: string; rect: Rect };
 type Landmark = { room: string; label: string; rect: Rect };
-export type Layout = { id: string; rooms: Room[]; landmarks: Landmark[] };
+/** `outside`: clickable areas beyond the apartment walls that the video shows (not drawn as rooms). */
+export type Layout = { id: string; rooms: Room[]; landmarks: Landmark[]; outside?: Room[] };
 
 export const LAYOUTS: Record<string, Layout> = {
   walkthrough: {
@@ -42,6 +43,8 @@ export const LAYOUTS: Record<string, Layout> = {
       { room: 'kitchen', label: 'sink', rect: { x: 582, y: 344, w: 34, h: 44 } },
       { room: 'kitchen', label: 'fridge', rect: { x: 582, y: 408, w: 34, h: 64 } },
     ],
+    // the walkthrough opens in the building hallway (0:00–0:05): just outside the front door on the plan
+    outside: [{ id: 'hallway', name: 'Building hallway', rect: { x: 370, y: 484, w: 120, h: 24 } }],
   },
   standin: {
     id: 'standin',
@@ -92,7 +95,8 @@ const inRect = (px: number, py: number, r: Rect, pad = 0) =>
 
 /** Plan pixel → room id, or null if the point is outside every room. */
 export function roomAt(px: number, py: number, layoutId = DEFAULT_LAYOUT): string | null {
-  const room = layoutById(layoutId).rooms.find((r) => inRect(px, py, r.rect));
+  const layout = layoutById(layoutId);
+  const room = [...layout.rooms, ...(layout.outside ?? [])].find((r) => inRect(px, py, r.rect));
   return room ? room.id : null;
 }
 

@@ -82,7 +82,7 @@ export function LivePage() {
       return;
     }
     if (!locateOnPlan(p, media.layoutId)) {
-      setPlanHint('That spot is outside the apartment — click inside a room.');
+      setPlanHint('That spot is outside the apartment — click inside a room, or just outside the front door for the building hallway.');
       return;
     }
     setPlanHint(null);

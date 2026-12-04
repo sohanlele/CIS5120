@@ -166,7 +166,7 @@ export function LiveStage(props: Props) {
                 heading={composer.location ? `New question · ${locationLabel(composer.location.roomId, composer.location.spotLabel)}` : 'New question'}
                 sub={composer.location ? `Request ${composer.nextPin} · at ${formatTime(pointer.time)}` : 'Click the matching spot on the floor plan →'}
                 saveLabel="Save question"
-                blockedReason={composer.location ? null : 'Click the spot on the floor plan first'}
+                blockedReason={composer.location ? null : 'To save, click where this is on the floor plan (the building hallway is just outside the front door).'}
                 onSave={props.onSaveQuestion}
                 onCancel={props.onCancelCompose}
               />

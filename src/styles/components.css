@@ -275,3 +275,5 @@ button.req:hover { border-color: var(--border-strong); }
 .bubble.rose { background: var(--rose-50); }
 .bubble.renter { background: var(--teal-600); color: #fff; }
 .bubble.plain { background: var(--surface); border: 1px solid var(--border); }
+
+.composer-blocked { margin-top: 8px; color: var(--text-1); font-weight: 600; }

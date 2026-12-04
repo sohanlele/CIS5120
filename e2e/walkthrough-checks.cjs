@@ -247,6 +247,28 @@ async function noOverflow(page) {
   const newest = s.tours[s.tourOrder[0]];
   check('a new tour after the older one uses the walkthrough', newest.id !== A && newest.mediaId === 'tour-a-walkthrough-v2');
 
+  // ── a question asked while the video is still in the building hallway (0:01) ──
+  await fresh(page);
+  await page.getByRole('button', { name: 'Plan your tour' }).click();
+  await page.waitForURL('**/plan');
+  await page.getByTestId('send-plan').click();
+  await goLive(page);
+  await seekLive(page, 1);
+  await clickVideo(page, 0.6, 0.45);
+  await page.getByTestId('save-as-question').click();
+  await page.getByLabel('Question text').fill('Is there a door code?');
+  const saveBtn = page.getByRole('button', { name: 'Save question' });
+  check('before a plan spot is picked, Save is off and the note says why', (await saveBtn.isDisabled()) && /click where this is on the floor plan/.test(await text(page.getByTestId('composer-blocked'))));
+  await clickPlan(page, 'live-plan', 430, 496);
+  check('clicking just outside the front door locates the building hallway', /Building hallway/.test(await text(page.getByTestId('live-composer'))) && (await saveBtn.isEnabled()));
+  await saveBtn.click();
+  s = await state(page);
+  const door = Object.values(s.questions).find((q) => q.text === 'Is there a door code?');
+  check('hallway question saved with its 0:01 moment', door && door.roomId === 'hallway' && door.video.time >= 1 && door.video.time < 2, JSON.stringify(door && { room: door.roomId, video: door.video }));
+  await page.getByRole('button', { name: /tour ends/ }).click();
+  await page.waitForURL('**/review');
+  check('review lists the Building hallway with the question', /Building hallway/.test(await text(page.locator('main'))));
+
   check('no uncaught page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close();
   const failed = results.filter((r) => !r.ok).length;

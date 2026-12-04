@@ -64,7 +64,8 @@ export function roomSummaries(s: DemoState, tourId: string): RoomSummary[] {
   const qs = questionsForTour(s, tourId);
   const obs = observationsForTour(s, tourId);
   const tour = s.tours[tourId];
-  return layoutById(tour ? tourLayoutId(tour) : undefined).rooms.map((r) => {
+  const layout = layoutById(tour ? tourLayoutId(tour) : undefined);
+  return [...layout.rooms, ...(layout.outside ?? [])].map((r) => {
     const rq = qs.filter((q) => q.roomId === r.id);
     const ro = obs.filter((o) => o.roomId === r.id);
     const clipCount = rq.filter((q) => q.answer?.moment || q.guideMoment || q.video).length + ro.length;
