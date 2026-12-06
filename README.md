@@ -13,7 +13,7 @@ to `main` redeploys it. Each visitor's tours and notes are saved only in their o
 > **Visual style.** Beige and dark grey (after the "beige and dark grey" example in Hostinger's website colour
 > schemes article) with an ocean-blue accent for primary actions, active navigation, selected controls and focus;
 > brown only in the wordmark; yellow only for renter questions; Inter throughout. The team approved it in place of
-> the earlier teal-and-white style; the prompts are in [`docs/VISUAL-REFRESH-PROMPT.md`](docs/VISUAL-REFRESH-PROMPT.md).
+> the earlier teal-and-white style.
 
 ## Run it
 
@@ -323,6 +323,7 @@ and drew the approximate layout from what the video shows. The group owns all pr
 submitting it as part of the assignment.
 
 Claude also restyled the app over five rounds (tokens, shared component styles,
-floor-plan drawing colours and the Hello styles page) from the prompts in `docs/VISUAL-REFRESH-PROMPT.md`. The
+floor-plan drawing colours and the Hello styles page) from the group's prompts, and built the “Find a place”
+search page from a TA request the group passed on. The
 palettes, colour roles and the choice of the final direction are the group's; Claude chose a few supporting
 neutrals for contrast (noted in `src/styles/tokens.css`).
