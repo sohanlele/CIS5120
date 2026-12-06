@@ -17,7 +17,7 @@ to `main` redeploys it. Each visitor's tours and notes are saved only in their o
 
 ## Run it
 
-From a fresh checkout (Node 20+):
+From a fresh checkout (Node 20.19+ or 22.12+, which Vite 8 requires):
 
 ```bash
 npm ci                   # exact versions from package-lock.json, including Playwright
@@ -27,6 +27,7 @@ npm test                 # Vitest – state, derived counts, persistence, walkth
 npm run lint             # oxlint
 npm run build            # type-check + production build into dist/
 npm run preview          # serve the production build on http://localhost:4173
+npm run build:static     # hash-routed build in dist-static/ for hosts without URL rewrites (not needed on Vercel)
 ```
 
 Browser checks (Playwright + Chromium) need the app running in another terminal:
@@ -66,11 +67,13 @@ navigation and refresh never reset anything.
 src/data/          sample content, floor plan rooms, and media.ts (every video source and timestamp)
 src/state/         one shared data model: types, reducer (all state changes), selectors (all counts), persistence
 src/components/    shared UI: floor plan, pins, sticky composer, recorded player, chips, dialogs
-src/hooks/         video sizing/playback hooks
+src/hooks/         video sizing/playback and Escape-key hooks
+src/lib/           small helpers: clock times and the deterministic “Find a place” search
 src/pages/         one folder or file per screen (apartment, plan, live, review, compare, …)
-src/styles/        design tokens from Figma, base layout, components, screens
+src/styles/        design tokens (tokens.css), base layout, components, screens
 e2e/               Playwright browser checks (run-all.cjs runs every suite)
 scripts/           prepare-walkthrough.sh (crop + frames from the original video)
+vercel.json        Vercel build settings and page-address rewrites for the live site
 ```
 
 ## What is implemented
@@ -214,12 +217,14 @@ building exterior, any measurement, which way the windows face, and running wate
 Pine St photos are still the generated Figma sample images; Chestnut has no video, so its evidence opens
 stills labelled “View photo” / “View still” and says there is no video for that tour.
 
-## Decisions / conflicts to confirm (flagged, not silently changed)
+## Design decisions
+
+Where the build departs from the Figma file or fills a gap it leaves, the choice is recorded here.
 
 1. **Seed questions** – Figma's seeded bedroom questions (window direction, desk outlets) were replaced by the
    two questions the team asked for, because the walkthrough is a different apartment.
-2. **“Not checked” vs “Not answered”** – Figma’s leave overlay and E1 say “Not checked”; the prompt asks for
-   “Not answered”. The app uses “Not answered” everywhere, including the leave overlay copy.
+2. **“Not checked” vs “Not answered”** – Figma’s leave overlay and E1 say “Not checked”; the team chose
+   “Not answered”, which the app uses everywhere, including the leave overlay copy.
 3. **Navbar** – “Find a place” opens a search page (a TA request): searching for UPenn, Penn, University of
    Pennsylvania, Philadelphia, Spruce Hill or Baltimore Ave (any case, extra spaces ignored, whole words only)
    finds the Baltimore Ave sample apartment; anything else shows “No sample apartments found for this search”
@@ -245,9 +250,9 @@ stills labelled “View photo” / “View still” and says there is no video f
 9. **Floor plan placement** – the bedroom is drawn beside the living room on the window wall and the laundry
    closet between the dining area and the bedroom door. The video shows the rooms connect that way but not
    their exact positions; the team chose this arrangement.
-10. **Aisha's observation** – the prompt suggested the large living-room windows as an example; that is
-    already the first seeded question, so the observation is the stacked washer and dryer instead (0:15), which
-    the clip shows clearly. Change `SAMPLE_OBSERVATIONS.walkthrough` in `sampleData.ts` to swap it.
+10. **Aisha's observation** – the large living-room windows were the first idea, but they are already the first
+    seeded question, so the observation is the stacked washer and dryer instead (0:15), which the clip shows
+    clearly. Change `SAMPLE_OBSERVATIONS.walkthrough` in `sampleData.ts` to swap it.
 11. **Listing photos** – the gallery shows three portrait tiles (instead of one wide photo plus two small ones)
     so the portrait video frames lose little to cropping. The listing's laundry line now says in-unit washer
     and dryer, matching the footage.
@@ -314,16 +319,15 @@ so `npm run browsers:install` had nothing to download.)
 
 ## AI code attribution
 
-This codebase was written by **Claude (Anthropic), via Claude Code**, from the group’s Figma design and the
-group's written prompts (an initial build, then rounds of fixes from user testing, navigation, and the real walkthrough video).
-Design tokens, icon paths, copy and sample photos were extracted from the
-Figma file with read-only Figma MCP calls; the Figma file was not modified. The walkthrough video was filmed by
-the team; Claude cropped and re-encoded it and extracted frames with ffmpeg (`scripts/prepare-walkthrough.sh`),
-and drew the approximate layout from what the video shows. The group owns all product and design decisions; review the code before
-submitting it as part of the assignment.
+This codebase was written by **Claude (Anthropic), via Claude Code**, from the group's Figma design and the
+group's written prompts: an initial build, then rounds of fixes from user testing, navigation and saved work,
+the real walkthrough video, a visual restyle, and the “Find a place” search page (a TA request the group passed
+on). Every commit in this repository was made by Claude on the group's behalf.
 
-Claude also restyled the app over five rounds (tokens, shared component styles,
-floor-plan drawing colours and the Hello styles page) from the group's prompts, and built the “Find a place”
-search page from a TA request the group passed on. The
-palettes, colour roles and the choice of the final direction are the group's; Claude chose a few supporting
-neutrals for contrast (noted in `src/styles/tokens.css`).
+- **From Figma:** icon paths, copy and the Chestnut St / Pine St sample photos were extracted with read-only
+  Figma MCP calls; the Figma file was not modified.
+- **Video:** the walkthrough was filmed by the team. Claude cropped and re-encoded it and extracted frames with
+  ffmpeg (`scripts/prepare-walkthrough.sh`), and drew the approximate floor plan from what the video shows.
+- **Visual style:** the palettes, colour roles and the final direction are the group's; Claude chose a few
+  supporting neutrals for contrast (noted in `src/styles/tokens.css`).
+- **Decisions:** the group owns all product and design decisions, including those listed under Design decisions.
