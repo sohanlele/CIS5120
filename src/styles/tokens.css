@@ -1,56 +1,82 @@
-/* Semantic design tokens.
-   "Beige and dark grey" base (Hostinger website color schemes example) with an ocean-blue accent for primary
-   actions, active navigation, selected controls and keyboard focus; brown only for the wordmark's "By";
-   yellow only for renter sticky notes and pins. Values are the ones approved on the listing page. */
+/* Design tokens: the NearBy style guide (Figma "style guide" frame, with the "ui vibe inspo" section as reference).
+   - Mono greys for every surface: a #F5F5F5 page, white component cards, #EBEBEB hover, #E0E0E0 button/card grey,
+     #656565 secondary text and hover, #232323 ink in place of black.
+   - Chestnut is the main dark colour: the line under the navbar (the selected section's stretch turns sky).
+   - Sky is the highlight: selected controls, the active nav underline, emphasis panels, progress, and "pending".
+   - Ketchup marks "urgent" (couldn't verify, not answered), errors and LIVE.
+   - Olive marks "answered / completed".
+   - Sticky yellows only for renter questions: main sticky notes and pins, a lighter sticky for answers, and a
+     highlight yellow for "Top pick".
+   - DM Sans throughout. 1px strokes, 14px button radius, circular labels, no drop shadows. */
 :root {
-  /* base */
-  --bg: #f8f5f2; /* warm off-white page */
-  --surface: #ffffff; /* cards */
-  --surface-muted: #f3efeb; /* quiet secondary boxes */
-  --border: #d8d0ca;
-  --border-strong: #c9bfb7;
-  --control-border: #8c847e; /* inputs: 3.7:1 against white */
+  /* mono */
+  --mono-1: #f5f5f5; /* background grey */
+  --mono-2: #ebebeb; /* hover grey */
+  --mono-3: #e0e0e0; /* button / card grey, borders */
+  --mono-4: #656565; /* hover / dark grey, secondary text: 5.8:1 on white, 5.4:1 on mono-1 */
+  --mono-5: #232323; /* ink, in place of black: 15.7:1 on white */
 
-  --text-1: #323232; /* dark grey headings and body */
-  --text-2: #66605c;
-  --text-3: #66605c;
+  /* base (semantic names used across the app) */
+  --bg: var(--mono-1);
+  --surface: #ffffff; /* component cards */
+  --surface-muted: var(--mono-1); /* boxes and rows inside a card */
+  --surface-hover: var(--mono-2);
+  --border: var(--mono-3);
+  --border-strong: #cccccc;
+  --control-border: #8c8c8c; /* inputs: 3.4:1 against white */
 
-  /* beige: navbar and selected supporting panels */
-  --beige: #ddd0c8;
-  --beige-border: #cdbfb6;
-  --text-on-beige: #55504c; /* secondary text on beige: 5.3:1 (#66605C is 4.1:1) */
+  --text-1: var(--mono-5);
+  --text-2: var(--mono-4);
+  --text-3: var(--mono-4);
 
-  /* ocean blue: primary actions, active nav, selected controls, focus */
-  --action: #216a7b; /* white text 6.2:1 */
-  --action-hover: #195564; /* white text 8.3:1 */
+  /* chestnut: the main dark colour; the navbar sits on the page colour above a chestnut line */
+  --chestnut: #673c33; /* 8.5:1 on mono-1 */
+  --nav: var(--bg);
+  --nav-line: var(--chestnut);
+  --nav-line-width: 2px;
+
+  /* primary buttons: ink, dark grey on hover */
+  --action: var(--mono-5);
+  --action-hover: var(--mono-4);
   --action-ink: #ffffff;
-  --action-50: #e8f2f4; /* selected backgrounds */
-  --action-on-beige: #195564; /* active nav text on beige: 5.6:1 */
-  --action-tint: rgba(33, 106, 123, 0.08);
-  --focus: #216a7b;
+  --focus: var(--mono-5);
 
-  /* brand: the wordmark's "By" only */
-  --brand: #704122; /* 5.6:1 on beige */
+  /* sky: highlight and emphasis; status "pending" */
+  --sky: #7c9dd2; /* fills, the selected nav section's line, selected borders; ink text on it 5.7:1 */
+  --highlight: var(--sky);
+  --highlight-ink: #46679e; /* sky text and icons on white: 5.7:1 */
+  --highlight-50: #e8eef8; /* selected and emphasis backgrounds */
+  --highlight-tint: rgba(124, 157, 210, 0.16);
 
-  /* renter questions: sticky notes and pins */
-  --sticky: #fff1a8;
-  --sticky-border: #d6be5a;
-  --sticky-ink: #463d18;
+  /* ketchup: status "urgent", errors, LIVE */
+  --ketchup: #d24c19; /* dots, marks, borders */
+  --danger: #c0441a; /* filled labels and danger buttons (white text 5.1:1), error text (5.1:1 on white) */
+  --danger-50: #fbe9e1;
 
-  /* guide (Aisha): neutral warm notes with dark grey text, distinct from yellow renter notes */
-  --guide: #323232;
-  --guide-50: #f3efeb;
-  --guide-tint: rgba(50, 50, 50, 0.08);
+  /* olive: status "answered / completed" */
+  --olive: #b3ab2c; /* fills and dots; ink text on it 6.6:1 */
+  --olive-ink: #5c5913; /* olive text on --olive-50: 6.3:1 */
+  --olive-50: #f2f0d6;
 
-  /* status */
-  --ok: #245c43;
-  --ok-50: #eaf3ec;
-  --warn: #805315;
-  --warn-50: #fbf2dd;
-  --pending: #66605c;
-  --pending-50: #f3efeb;
-  --danger: #b42318;
-  --danger-50: #fdeceb;
+  /* sticky yellows: renter questions only */
+  --sticky: #f4d68d; /* main sticky: notes, pins, composers */
+  --sticky-light: #ffebbb; /* highlight sticky: answers inside a note, hints */
+  --sticky-strong: #ffbc37; /* highlight yellow: "Top pick", the focused pin */
+  --sticky-border: #e2bf62; /* 1px edge where a sticky sits on a sticky-coloured or busy background */
+  --sticky-ink: var(--mono-5);
+
+  /* guide (Aisha): plain white or grey notes with ink, distinct from yellow renter notes */
+  --guide: var(--mono-5);
+  --guide-50: var(--mono-1);
+  --guide-tint: rgba(35, 35, 35, 0.06);
+
+  /* status, by meaning */
+  --ok: var(--olive-ink);
+  --ok-50: var(--olive-50);
+  --warn: var(--danger);
+  --warn-50: var(--danger-50);
+  --pending: var(--highlight-ink);
+  --pending-50: var(--highlight-50);
 
   /* map on the listing */
   --map-land: #eef0e9;
@@ -58,19 +84,21 @@
   --map-park: #dce8d3;
   --map-road: #ffffff;
 
-  --demo: #323232;
-  --radius: 8px;
-  --radius-sm: 6px;
+  --demo: var(--mono-5);
+  --radius-lg: 20px; /* component cards */
+  --radius: 14px; /* buttons, inputs, rows */
+  --radius-sm: 10px; /* sticky notes, thumbnails, small boxes */
+  --stroke: 1px;
 
-  --font-display: 'Inter', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, sans-serif;
+  --font-display: 'DM Sans', system-ui, sans-serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
   color-scheme: light;
 }
 
-.t-display { font: 600 30px/38px var(--font-display); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
-.t-h1 { font: 600 30px/38px var(--font-display); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
-.t-h2 { font: 600 20px/28px var(--font-display); letter-spacing: -0.005em; margin: 0; }
-.t-h3 { font: 600 16px/24px var(--font-display); margin: 0; }
+.t-display { font: 600 27px/34px var(--font-display); letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+.t-h1 { font: 600 27px/34px var(--font-display); letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+.t-h2 { font: 600 24px/30px var(--font-display); letter-spacing: -0.02em; margin: 0; }
+.t-h3 { font: 600 16px/24px var(--font-display); letter-spacing: -0.01em; margin: 0; }
 .t-body-l { font: 400 16px/24px var(--font-body); }
 .t-body { font: 400 14px/21px var(--font-body); }
 .t-body-strong { font: 600 14px/21px var(--font-body); }

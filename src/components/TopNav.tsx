@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { RENTER } from '../data/sampleData';
 import { getLastSearch, searchPath } from '../lib/search';
 import { Icon } from './Icon';
+import logoY from '../assets/logo-y.svg';
 
 type Section = 'find' | 'tours' | 'messages' | 'shortlist';
 
@@ -36,9 +37,18 @@ export function TopNav({ active }: { active?: Section }) {
   );
 }
 
+/** The NearBy logo (Figma "Group 1"): "Near" in chestnut, "B" in sky, and the sky "y" whose tail underlines the B. */
+export const Logo = ({ size }: { size?: number }) => (
+  <span className="logo" style={size ? { fontSize: size } : undefined} aria-hidden="true">
+    <span className="logo-near">Near</span>
+    <span className="logo-b">B</span>
+    <img className="logo-y" src={logoY} alt="" />
+  </span>
+);
+
 export const Wordmark = () => (
   <Link to="/" className="wordmark" aria-label="NearBy home">
-    Near<span>By</span>
+    <Logo />
   </Link>
 );
 

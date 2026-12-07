@@ -29,12 +29,14 @@ export function PinBadge({ n, status = 'to_check', focused, selected, draft, inl
     .filter(Boolean)
     .join(' ');
   const badge = BADGE[status];
+  // every saved pin carries a status dot (sky = pending, ketchup = urgent, olive = answered);
+  // the icon inside keeps the status readable without colour
   const content = (
     <>
       {n}
-      {badge && (
-        <span className="badge">
-          <Icon name={badge} size={9} strokeWidth={3} />
+      {!draft && (
+        <span className="badge" aria-hidden="true">
+          {badge && <Icon name={badge} size={9} strokeWidth={3} />}
         </span>
       )}
     </>
