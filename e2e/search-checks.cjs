@@ -51,7 +51,7 @@ async function search(page, q, how = 'button') {
   check('search page: heading, label, prefilled input, blue Search button, sample note',
     (await text(page.locator('main h1'))) === 'Find a place' &&
     (await page.getByLabel('School or area').inputValue()) === 'Apartments near UPenn' &&
-    (await page.getByTestId('search-button').evaluate((b) => getComputedStyle(b).backgroundColor)) === 'rgb(33, 106, 123)' &&
+    (await page.getByTestId('search-button').evaluate((b) => getComputedStyle(b).backgroundColor)) === 'rgb(35, 35, 35)' &&
     (await page.getByText('Search sample listings').isVisible()));
   check('no results are shown before searching', (await page.getByTestId('search-results').count()) === 0);
   check('Find a place is the active nav item on the search page', await findAPlace(page).evaluate((a) => a.classList.contains('active')));

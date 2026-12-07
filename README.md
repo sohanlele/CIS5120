@@ -10,10 +10,12 @@ to `main` redeploys it. Each visitor's tours and notes are saved only in their o
 
 > The renter in the sample data is **Justin**; the guide is **Aisha**.
 
-> **Visual style.** Beige and dark grey (after the "beige and dark grey" example in Hostinger's website colour
-> schemes article) with an ocean-blue accent for primary actions, active navigation, selected controls and focus;
-> brown only in the wordmark; yellow only for renter questions; Inter throughout. The team approved it in place of
-> the earlier teal-and-white style.
+> **Visual style.** Follows the team's Figma "style guide" frame, with the "ui vibe inspo" section as reference:
+> white component cards on a mono-grey page (`#F5F5F5`) with ink text (`#232323`); the navbar shares the page
+> colour above a chestnut (`#673C33`) line, sky under the selected section; the NearBy logo in chestnut and sky;
+> sky (`#7C9DD2`) for highlights and "pending", ketchup (`#D24C19`) for "urgent", errors and LIVE, olive
+> (`#B3AB2C`) for "answered"; sticky yellows only for renter questions; DM Sans throughout; 1px strokes, 14px
+> button radius, circular labels and no drop shadows. The live reference is `/hello-styles`.
 
 ## Run it
 

@@ -72,7 +72,7 @@ export function ApartmentPage() {
 
             <div className="col gap8">
               <div className="row">
-                <span className="chip beige">
+                <span className="chip emphasis">
                   <Icon name="star" size={13} /> Top pick for you
                 </span>
                 <span className="chip sample" data-testid="fictional-listing">
